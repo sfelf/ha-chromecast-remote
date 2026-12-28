@@ -1,0 +1,28 @@
+# HA Chromecast Remote
+
+A Home Assistant dashboard remote for Chromecast with Google TV. The goal is to control several TVs from one card without writing a separate set of automations for each room.
+
+**Status — planning and offline prototyping.** This repository starts with the design and acceptance criteria. There is no installable release yet.
+
+## What the remote will do
+
+- Switch TVs without losing the order you set on your browser or phone.
+- Navigate with a touchpad or directional pad using Android TV Remote.
+- Use optional Android Debug Bridge (ADB) and Google Cast connections for supported actions.
+- Show playback details and installed apps when an optional Android companion can report them.
+- Route volume to the active output when the destination can be verified.
+
+Each feature depends on the capabilities of the selected TV. Adding a TV with only basic navigation should never require a companion app.
+
+## First milestone
+
+Use three simulated TVs. Rename one TV's entities, remove an optional connection and send a late playback report. The other two TVs must keep their own controls and playback data. The demonstration must run without contacting a real TV or Home Assistant installation.
+
+| Resource | Purpose |
+| --- | --- |
+| [Architecture](docs/architecture.md) | Component boundaries, data flow and failure handling |
+| [Development plan](docs/roadmap.md) | The first three workstreams and their integration point |
+| [GitHub Issues](https://github.com/sfelf/ha-chromecast-remote/issues) | Current tasks, acceptance criteria and blockers |
+| [Contributing](CONTRIBUTING.md) | Development workflow and privacy checks |
+
+This is an independent community project. Please use synthetic examples in all public discussions.
