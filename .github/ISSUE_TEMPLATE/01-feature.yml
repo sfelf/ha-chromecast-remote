@@ -1,0 +1,56 @@
+name: Feature request
+description: Suggest a feature or improvement for HA Chromecast Remote.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        This issue is public. Use synthetic examples only. Omit credentials, pairing codes, private URLs, addresses, device identifiers, configuration exports, search text, viewing history, raw logs and personal screenshots.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What's missing or could work better, and who it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: The change, and what someone can do afterward.
+    validations:
+      required: false
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: >
+        Maintainers fill this in at triage. One "- [ ]" item per criterion, including the tests that prove the change.
+      value: |
+        - [ ]
+    validations:
+      required: false
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation
+      description: >
+        Maintainers fill this in at triage. Use one "- [ ]" item per additional check. Identify any manual checks that require owner approval.
+      value: |
+        - [ ]
+    validations:
+      required: false
+  - type: textarea
+    id: related
+    attributes:
+      label: Related
+      description: >
+        Link related issues and pull requests. State direct prerequisites here and add the same issues as "Blocked by" relationships in the sidebar.
+    validations:
+      required: false
