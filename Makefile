@@ -38,7 +38,7 @@ lint:
 typecheck:
 	@$(TYPECHECK)
 test:
-	@$(PYTHON) -m pytest tests --require-smoke
+	@$(PYTHON) -m scripts.run_tests
 coverage:
 	@$(COVERAGE)
 

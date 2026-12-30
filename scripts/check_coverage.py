@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from scripts.inventory import inventory
+from scripts.run_tests import run_tests
 
 
 def sources(root: Path) -> tuple[set[str], set[str]]:
@@ -80,25 +81,26 @@ def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
 
 def verify() -> bool:
     files, critical = sources(Path.cwd())
-    command = [sys.executable, "-m", "pytest", "tests", "--require-smoke", "-q"]
+    options = ["-q"]
     with TemporaryDirectory() as directory:
         # Keep both raw data and the report unique to this run.
         env = dict(os.environ, COVERAGE_FILE=str(Path(directory) / ".coverage"))
         if files:
-            command.extend(["--cov", "--cov-branch", "--cov-report="])
-        if subprocess.run(command, env=env, check=False).returncode:
+            options.extend(["--cov", "--cov-branch", "--cov-report="])
+        if run_tests(*options, env=env):
             return False
         if not files:
             print("Application coverage: unmeasured")
             return True
         report = Path(directory) / "coverage.json"
         # Explicit report inputs count unused modules without walking ignored trees.
-        subprocess.run(
+        result = subprocess.run(
             [
                 sys.executable,
                 "-m",
                 "coverage",
                 "json",
+                "--quiet",
                 "-o",
                 str(report),
                 "--",
@@ -108,6 +110,9 @@ def verify() -> bool:
             capture_output=True,
             check=True,
         )
+        if result.stderr:
+            print("CONFIG_INVALID")
+            return False
         return evaluate(report, files, critical)
 
 

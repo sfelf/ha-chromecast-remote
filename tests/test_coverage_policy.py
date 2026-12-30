@@ -108,7 +108,7 @@ def test_interruption_and_retry(
     monkeypatch.setattr(check_coverage, "sources", lambda root: ({"app.py"}, set()))
     write_report(tmp_path / "coverage.json", 1, 1)
     with patch("scripts.check_coverage.subprocess.run") as run:
-        run.return_value.returncode = -15
+        run.return_value = subprocess.CompletedProcess([], -15, b"", b"")
         assert check_coverage.main() == 1
         run.assert_called_once()
         run.return_value.returncode = 0
@@ -116,10 +116,10 @@ def test_interruption_and_retry(
 
         def complete(
             command: list[str], **kwargs: object
-        ) -> subprocess.CompletedProcess[str]:
+        ) -> subprocess.CompletedProcess[bytes]:
             if "json" in command:
                 write_report(Path(command[command.index("-o") + 1]), 1, 1)
-            return subprocess.CompletedProcess(command, 0)
+            return subprocess.CompletedProcess(command, 0, b"", b"")
 
         run.side_effect = complete
         assert check_coverage.main() == 0

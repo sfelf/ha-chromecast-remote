@@ -56,7 +56,11 @@ Run `make check` after setup. It checks the pinned uv, privacy, the locked envir
 
 `SETUP_FAILED` or `ENVIRONMENT_INVALID` signals a version, setup or environment failure. Check tool versions, project metadata and the lockfile privately. Confirm access to public downloads during setup.
 
-`CONFIG_INVALID` stops verification before source checks. Inspect the mypy, Ruff, pytest and coverage settings in `pyproject.toml` privately. pytest options in `addopts` must come from pytest or an installed plugin, not `tests/conftest.py`. Strict mode requires `strict = true` as a TOML boolean. The checks reject configuration warnings even when the tool exits successfully. Configuration diagnostics can include rejected values, so the checks suppress them. Normal source errors remain visible after validation.
+`CONFIG_INVALID` can occur during configuration checks or when coverage finishes. Inspect the mypy, Ruff, pytest and coverage settings in `pyproject.toml` privately. pytest options in `addopts` must come from pytest or an installed plugin, not `tests/conftest.py`. Strict mode requires `strict = true` as a TOML boolean. The checks reject configuration warnings even when the tool exits successfully. Configuration diagnostics can include rejected values, so the checks suppress them. Normal source errors remain visible after validation.
+
+The checks use pytest-cov’s parsed `--cov-config` option, including values from `addopts`. Verify the selected file is readable and the configured source modules are correct. A missing file or a warning about a module that never loaded fails verification before it can report passing coverage. Correct the settings and rerun the same command.
+
+Make buffers pytest output until the process exits. A diagnostic on pytest’s standard error stream fails the check and suppresses both streams, even on exit zero. Ordinary assertions remain visible when the diagnostic stream is clean. `TESTS_INCOMPLETE` means pytest exited unexpectedly. Rerun from a clean environment.
 
 GitHub Actions runs the same setup and check commands on pull requests and pushes to `main`. It also checks for tracked changes. The workflow has read-only contents access, persists no checkout credentials and needs no repository secrets.
 

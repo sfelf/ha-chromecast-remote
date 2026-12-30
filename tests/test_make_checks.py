@@ -245,6 +245,53 @@ def test_configuration_policy(
     assert check_config.valid() is accepted
 
 
+@pytest.fixture
+def measured(checkout: Path) -> Path:
+    """Activate pytest-cov and give it one fully covered module."""
+    (checkout / "app.py").write_text("value = 1\n")
+    (checkout / "tests/test_app.py").write_text(
+        "import app\n\n\ndef test_value() -> None:\n    assert app.value == 1\n"
+    )
+    return checkout
+
+
+@pytest.mark.parametrize("target", ["coverage", "check"])
+@pytest.mark.parametrize("failure", ["missing-config", "unimported-source"])
+def test_coverage_configuration_is_private(
+    measured: Path, target: str, failure: str
+) -> None:
+    marker = "synthetic_coverage_label"
+    if failure == "missing-config":
+        configure(measured, "pytest.ini_options", addopts=f"--cov-config={marker}")
+    else:
+        configure(measured, "coverage.run", source=["app", marker])
+    status, output = make(measured, target, **REUSE)
+    if marker.encode() in output:
+        pytest.fail("Measurement exposed configuration", pytrace=False)
+    assert status != 0
+    assert b"CONFIG_INVALID" in output
+    assert b"Application coverage:" not in output
+    assert b"Traceback" not in output
+    assert b" passed in " not in output
+
+    configure(measured, "pytest.ini_options", addopts="--cov-config=pyproject.toml")
+    configure(measured, "coverage.run", source=["app"])
+    status, output = make(measured, target, **REUSE)
+    assert status == 0
+    assert b"Application coverage: 1/1" in output
+
+
+@pytest.mark.parametrize("target", ["test", "coverage", "check"])
+def test_measured_assertion_stays_visible(measured: Path, target: str) -> None:
+    (measured / "tests/test_app.py").write_text(
+        "import app\n\n\ndef test_value() -> None:\n    assert app.value == 0\n"
+    )
+    status, output = make(measured, target, **REUSE)
+    assert status != 0
+    assert b"assert 1 == 0" in output
+    assert b"CONFIG_INVALID" not in output
+
+
 def test_nested_worktree_is_ignored(checkout: Path) -> None:
     nested = checkout / ".claude" / "worktrees" / "example"
     nested.mkdir(parents=True)

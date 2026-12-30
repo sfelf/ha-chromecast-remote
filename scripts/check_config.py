@@ -6,13 +6,8 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+import coverage
 import pytest
-
-# Starting measurement also validates values that merely loading them accepts.
-START_COVERAGE = (
-    "import coverage; run = coverage.Coverage(data_file=None, branch=True); "
-    "run.start(); run.stop()"
-)
 
 
 def settings() -> dict[str, Any]:
@@ -26,6 +21,13 @@ def pytest_configure(config: pytest.Config) -> None:
     table = settings().get("pytest", {})
     for name in table.get("ini_options", table):
         config.getini(name)
+
+    # Use pytest-cov's parsed option, including values supplied through addopts.
+    run = coverage.Coverage(
+        config_file=config.getoption("--cov-config"), data_file=None, branch=True
+    )
+    run.start()
+    run.stop()
 
 
 def accepts(*args: str, status: int = 0) -> bool:
@@ -54,7 +56,6 @@ def valid() -> bool:
         and accepts(
             "-m", "mypy", "--config-file", "pyproject.toml", "--strict", "-c", "pass"
         )
-        and accepts("-c", START_COVERAGE)
         # Collect a file without tests, so errors in real tests stay visible later.
         and accepts(
             "-m",
