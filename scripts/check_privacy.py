@@ -17,6 +17,7 @@ PROHIBITED = (
     "*.pem",
     "*.key",
     "*.p12",
+    "*.pfx",
     "*.jks",
     "*.keystore",
     "local.properties",
@@ -41,6 +42,11 @@ PROHIBITED = (
 )
 ESCAPE = re.compile(r"\\(?:u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2}))")
 FINDING = 12
+# Gitleaks silently skips compressed and binary formats, so the summary must match
+# the file size. Any warning, error or changed format also fails the match.
+SCANNED = re.compile(
+    rb"[^\n]* INF scanned ~(\d+) bytes [^\n]*\n[^\n]* INF no leaks found\n"
+)
 
 
 def prohibited(name: str) -> bool:
@@ -70,14 +76,16 @@ def scan(root: Path) -> str:
     with TemporaryDirectory() as work:
         for name in sorted(names):
             with (root / name).open("rb") as source:
+                size = os.fstat(source.fileno()).st_size
                 result = subprocess.run(
                     [
                         "gitleaks",
                         "stdin",
                         "--redact=100",
                         "--no-banner",
+                        "--no-color",
                         "--ignore-gitleaks-allow",
-                        "--log-level=error",
+                        "--log-level=info",
                         f"--exit-code={FINDING}",
                     ],
                     env={"PATH": os.environ["PATH"]},
@@ -89,7 +97,13 @@ def scan(root: Path) -> str:
                 )
             if result.returncode == FINDING:
                 return "SECRET_DETECTED"
-            if result.returncode or result.stderr or result.stdout:
+            summary = SCANNED.fullmatch(result.stderr)
+            if (
+                result.returncode
+                or result.stdout
+                or summary is None
+                or int(summary[1]) != size
+            ):
                 return "SCAN_INCOMPLETE"
     return "PRIVACY_OK"
 

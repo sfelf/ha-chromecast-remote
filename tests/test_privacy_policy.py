@@ -1,6 +1,8 @@
+import gzip
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -25,6 +27,7 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "nested/.env.local",
         "nested/capture.pcapng",
         "key.jks",
+        "signing.PFX",
         "inner%2fconfiguration.yaml",
         "%252eenv",
         r"\u002eenv",
@@ -55,6 +58,44 @@ def test_original_bytes(repo: Path) -> None:
     path.write_bytes(content)
     assert check_privacy.scan(repo) == "PRIVACY_OK"
     assert path.read_bytes() == content
+
+
+@pytest.mark.parametrize(
+    "content",
+    [gzip.compress(b"synthetic"), b"%PDF-1.7\nsynthetic\n"],
+    ids=["gzip", "pdf"],
+)
+def test_skipped_content_is_incomplete(repo: Path, content: bytes) -> None:
+    (repo / "sample").write_bytes(content)
+    assert check_privacy.scan(repo) == "SCAN_INCOMPLETE"
+
+
+def test_complete_scan(repo: Path) -> None:
+    (repo / "empty.py").touch()
+    (repo / "large.txt").write_bytes(b"synthetic " * 30_000)
+    assert check_privacy.scan(repo) == "PRIVACY_OK"
+
+
+def test_hook_index_is_untouched(repo: Path) -> None:
+    (repo / "staged").touch()
+    subprocess.run(["git", "add", "staged"], check=True)
+    index = repo / ".git" / "index"
+    before = index.read_bytes()
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_privacy_policy.py::test_forced_ignored_file",
+        ],
+        cwd=root,
+        env=dict(os.environ, GIT_DIR=str(repo / ".git"), GIT_INDEX_FILE=str(index)),
+        capture_output=True,
+        check=True,
+    )
+    assert index.read_bytes() == before
 
 
 def test_reject_link(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:

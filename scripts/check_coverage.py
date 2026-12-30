@@ -63,7 +63,8 @@ def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
         if name in critical:
             if not branches:
                 print("Critical module has no branches")
-            missed_critical |= taken != branches
+            # Straight-line code has no branches, so require its statements too.
+            missed_critical |= taken != branches or lines != statements
 
     if total:
         print(f"Application coverage: {hits}/{total} ({100 * hits / total:.2f}%)")
@@ -73,7 +74,7 @@ def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
     if below_target:
         print("Application coverage below 90% before rounding")
     if missed_critical:
-        print("Missing critical branches")
+        print("Missing critical branches or statements")
     return not (below_target or missed_critical)
 
 

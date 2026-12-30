@@ -29,13 +29,15 @@ def test_missing_report(tmp_path: Path) -> None:
         evaluate(tmp_path / "absent.json", {"unused.py"}, set())
 
 
-def write_report(path: Path, hits: int, total: int, missed: int = 0) -> None:
+def write_report(
+    path: Path, hits: int, total: int, missed: int = 0, branches: int = 2
+) -> None:
     summary = {
         "num_statements": total,
         "covered_lines": hits,
         "missing_lines": total - hits,
-        "num_branches": 2,
-        "covered_branches": 2 - missed,
+        "num_branches": branches,
+        "covered_branches": branches - missed,
         "missing_branches": missed,
     }
     path.write_text(
@@ -69,6 +71,15 @@ def test_critical_branches(tmp_path: Path) -> None:
     assert evaluate(path, {"app.py"}, set())
     assert not evaluate(path, {"app.py"}, {"app.py"})
     write_report(path, 20, 20)
+    assert evaluate(path, {"app.py"}, {"app.py"})
+
+
+def test_critical_statements_without_branches(tmp_path: Path) -> None:
+    path = tmp_path / "report.json"
+    write_report(path, 39, 40, branches=0)
+    assert evaluate(path, {"app.py"}, set())
+    assert not evaluate(path, {"app.py"}, {"app.py"})
+    write_report(path, 40, 40, branches=0)
     assert evaluate(path, {"app.py"}, {"app.py"})
 
 

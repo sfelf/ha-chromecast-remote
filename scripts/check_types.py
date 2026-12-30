@@ -14,10 +14,18 @@ def main() -> int:
             for name in inventory(Path.cwd())
             if name.endswith((".py", ".pyi"))
         )
+        # mypy rejects a module and its stub in one run, so check those stubs separately.
+        stubs = [name for name in files if name.endswith(".pyi") and name[:-1] in files]
+        batches = [[name for name in files if name not in stubs], stubs]
         if files:
-            return subprocess.run(
-                [sys.executable, "-m", "mypy", "--", *files], check=False
-            ).returncode
+            results = [
+                subprocess.run(
+                    [sys.executable, "-m", "mypy", "--", *batch], check=False
+                ).returncode
+                for batch in batches
+                if batch
+            ]
+            return int(any(results))
     except OSError, ValueError, subprocess.SubprocessError:
         pass
     print("TYPECHECK_INCOMPLETE")

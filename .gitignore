@@ -4,6 +4,7 @@
 *.pem
 *.key
 *.p12
+*.pfx
 *.jks
 *.keystore
 local.properties

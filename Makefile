@@ -1,16 +1,19 @@
 PIN = "$$(cat .python-version)"
 RUN := uv run --locked --offline --python $(PIN)
+UV_VERSION := 0.14.0
 GITLEAKS_VERSION := 8.30.1
+CHECK_UV = test "$$(uv --version 2>/dev/null | cut -d ' ' -f 2)" = "$(UV_VERSION)"
 
 .PHONY: setup verify-environment
 # Only setup may provision the pinned interpreter for the standard-library scan.
 setup: BOOTSTRAP_FLAGS =
 setup: privacy
-	@uv sync --locked --python $(PIN) >/dev/null 2>&1 || { echo SETUP_FAILED; exit 1; }
+	@{ $(CHECK_UV) && uv sync --locked --python $(PIN); } >/dev/null 2>&1 || { echo SETUP_FAILED; exit 1; }
 	@$(MAKE) --no-print-directory verify-environment
 
 verify-environment:
-	@$(RUN) python -c 'import platform, sys; sys.exit(platform.python_version() != sys.argv[1])' $(PIN) \
+	@{ $(CHECK_UV) && $(RUN) python -c \
+		'import platform, sys; sys.exit(platform.python_version() != sys.argv[1])' $(PIN); } \
 		>/dev/null 2>&1 || { echo ENVIRONMENT_INVALID; exit 1; }
 
 .PHONY: format format-check lint typecheck

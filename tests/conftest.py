@@ -1,9 +1,19 @@
-"""Require the smoke test in full verification, while allowing focused pytest runs."""
+"""Isolate Git and require the smoke test in full verification, not focused runs."""
+
+import os
 
 import pytest
 
 SMOKE = "tests/test_environment.py::test_schema_validation"
 smoke_passed = False
+
+
+@pytest.fixture(autouse=True)
+def isolated_git(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep disposable repositories away from the index a Git hook exports."""
+    for name in list(os.environ):
+        if name.startswith("GIT_"):
+            monkeypatch.delenv(name)
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
