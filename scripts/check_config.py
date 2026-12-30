@@ -9,6 +9,8 @@ from typing import Any
 import coverage
 import pytest
 
+from scripts.run_tests import PYTEST
+
 
 def settings() -> dict[str, Any]:
     with Path("pyproject.toml").open("rb") as config:
@@ -20,7 +22,10 @@ def pytest_configure(config: pytest.Config) -> None:
     """Read every pytest setting now, because pytest converts some only on use."""
     table = settings().get("pytest", {})
     for name in table.get("ini_options", table):
-        config.getini(name)
+        value = config.getini(name)
+        # pytest converts these limits only when an assertion fails.
+        if name.startswith("truncation_limit_"):
+            int(value)
 
     # Use pytest-cov's parsed option, including values supplied through addopts.
     run = coverage.Coverage(
@@ -57,10 +62,11 @@ def valid() -> bool:
             "-m", "mypy", "--config-file", "pyproject.toml", "--strict", "-c", "pass"
         )
         # Collect a file without tests, so errors in real tests stay visible later.
+        # The hook above starts coverage. pytest-cov would warn that nothing was measured.
         and accepts(
-            "-m",
-            "pytest",
+            *PYTEST[1:],
             "--collect-only",
+            "--no-cov",
             "-p",
             "scripts.check_config",
             "scripts/inventory.py",

@@ -8,8 +8,16 @@ import tomllib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import pytest
+
 from scripts.inventory import inventory
 from scripts.run_tests import run_tests
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Record the settings file pytest-cov uses, so the report reads the same one."""
+    selected = Path(os.environ["COVERAGE_FILE"]).with_name("selected")
+    selected.write_text(config.getoption("--cov-config"))
 
 
 def sources(root: Path) -> tuple[set[str], set[str]]:
@@ -87,6 +95,7 @@ def verify() -> bool:
         env = dict(os.environ, COVERAGE_FILE=str(Path(directory) / ".coverage"))
         if files:
             options.extend(["--cov", "--cov-branch", "--cov-report="])
+            options.extend(["-p", "scripts.check_coverage"])
         if run_tests(*options, env=env):
             return False
         if not files:
@@ -101,6 +110,7 @@ def verify() -> bool:
                 "coverage",
                 "json",
                 "--quiet",
+                f"--rcfile={(Path(directory) / 'selected').read_text()}",
                 "-o",
                 str(report),
                 "--",

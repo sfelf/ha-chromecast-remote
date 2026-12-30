@@ -27,7 +27,7 @@ Every Make target requires the pinned uv and runs the privacy scan before projec
 - `make format-check` checks formatting without edits.
 - `make lint` checks Python code with Ruff.
 - `make typecheck` passes the Python source and stub files in the Git inventory to strict mypy, including tests and tools.
-- `make test` runs pytest offline and requires the schema smoke test to pass. The smoke test accepts an integer and rejects a string using a local Draft 2020-12 schema. Missing, skipped and empty runs fail verification. For focused debugging, run `make verify-environment` first. After it passes, run `.venv/bin/python -m pytest tests/test_environment.py` on the same checkout.
+- `make test` runs pytest offline and requires the schema smoke test to pass. The smoke test accepts an integer and rejects a string using a local Draft 2020-12 schema. Missing, skipped and empty runs fail verification. For focused debugging, run `make verify-environment` first. After it passes, run `.venv/bin/python -m pytest -c pyproject.toml tests/test_environment.py` on the same checkout.
 
 ## Application coverage
 
@@ -58,9 +58,9 @@ Run `make check` after setup. It checks the pinned uv, privacy, the locked envir
 
 `CONFIG_INVALID` can occur during configuration checks or when coverage finishes. Inspect the mypy, Ruff, pytest and coverage settings in `pyproject.toml` privately. pytest options in `addopts` must come from pytest or an installed plugin, not `tests/conftest.py`. Strict mode requires `strict = true` as a TOML boolean. The checks reject configuration warnings even when the tool exits successfully. Configuration diagnostics can include rejected values, so the checks suppress them. Normal source errors remain visible after validation.
 
-The checks use pytest-cov’s parsed `--cov-config` option, including values from `addopts`. Verify the selected file is readable and the configured source modules are correct. A missing file or a warning about a module that never loaded fails verification before it can report passing coverage. Correct the settings and rerun the same command.
+The checks use pytest-cov’s parsed `--cov-config` option, including values from `addopts`, for measurement and the final report. pytest settings come only from `pyproject.toml`, so the checks ignore files such as `pytest.ini`. Verify the selected file is readable and the configured source modules are correct. A missing file or a warning about a module that never loaded fails verification before it can report passing coverage. Correct the settings and rerun the same command.
 
-Make buffers pytest output until the process exits. A diagnostic on pytest’s standard error stream fails the check and suppresses both streams, even on exit zero. Ordinary assertions remain visible when the diagnostic stream is clean. `TESTS_INCOMPLETE` means pytest exited unexpectedly. Rerun from a clean environment.
+Make buffers pytest output until the process exits. A diagnostic on pytest’s standard error stream fails the check and suppresses both streams, even on exit zero. Ordinary assertions remain visible when the diagnostic stream is clean. If pytest stops unexpectedly, the checks run it again without coverage. `TESTS_INCOMPLETE` means it stopped again and follows the full output, which usually points to `tests/conftest.py`, a hook or a crash. `CONFIG_INVALID` means it stopped only with coverage enabled.
 
 GitHub Actions runs the same setup and check commands on pull requests and pushes to `main`. It also checks for tracked changes. The workflow has read-only contents access, persists no checkout credentials and needs no repository secrets.
 

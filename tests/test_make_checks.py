@@ -216,6 +216,13 @@ def test_invalid_test_configuration(
         ("pytest.ini_options", {"xfail_strict": "synthetic-label"}, False),
         ("pytest.ini_options", {"unknown_setting": "synthetic-label"}, False),
         ("pytest.ini_options", {"filterwarnings": ["synthetic-label"]}, False),
+        (
+            "pytest.ini_options",
+            {"truncation_limit_lines": "synthetic-label"},
+            False,
+        ),
+        ("pytest.ini_options", {"truncation_limit_lines": "20"}, True),
+        ("pytest.ini_options", {"addopts": "--cov=app"}, True),
         ("coverage.run", {"concurrency": ["synthetic-label"]}, False),
         ("coverage.run", {"unknown_setting": "synthetic-label"}, False),
         (
@@ -290,6 +297,56 @@ def test_measured_assertion_stays_visible(measured: Path, target: str) -> None:
     assert status != 0
     assert b"assert 1 == 0" in output
     assert b"CONFIG_INVALID" not in output
+
+
+HOOK = "def pytest_collection_modifyitems() -> None:\n    "
+
+
+@pytest.mark.parametrize(
+    ("target", "source", "expected"),
+    [
+        ("test", 'raise RuntimeError("invented")\n', b"RuntimeError: invented"),
+        ("coverage", f'{HOOK}raise KeyError("invented")\n', b"KeyError: 'invented'"),
+        ("coverage", f"{HOOK}os.abort()\n", b"Fatal Python error: Aborted"),
+    ],
+    ids=["conftest", "hook", "crash"],
+)
+def test_broken_test_code_is_reported(
+    measured: Path, target: str, source: str, expected: bytes
+) -> None:
+    with (measured / "tests/conftest.py").open("a") as conftest:
+        conftest.write(f"\n\n{source}")
+    status, output = make(measured, target, **REUSE)
+    assert status != 0
+    assert expected in output
+    assert b"TESTS_INCOMPLETE" in output
+    assert b"CONFIG_INVALID" not in output
+
+
+def test_other_pytest_configuration_is_ignored(measured: Path) -> None:
+    (measured / "pytest.ini").write_text("[pytest]\nxfail_strict = synthetic-label\n")
+    (measured / "tests/test_xfail.py").write_text(
+        "import pytest\n\n\n@pytest.mark.xfail\ndef test_x() -> None:\n    assert False\n"
+    )
+    status, output = make(measured, "coverage", **REUSE)
+    if b"synthetic-label" in output:
+        pytest.fail("pytest exposed configuration", pytrace=False)
+    assert status == 0
+
+
+def test_selected_coverage_file_is_reported(measured: Path) -> None:
+    (measured / "app.py").write_text("value = 1\nif value == 2:\n    value = 3\n")
+    (measured / "Été 1.toml").write_text(
+        '[tool.coverage.report]\nexclude_also = ["if value"]\n'
+    )
+    status, output = make(measured, "coverage", **REUSE)
+    assert status != 0
+    assert b"Application coverage: 3/5" in output
+
+    configure(measured, "pytest.ini_options", addopts="--cov-config='Été 1.toml'")
+    status, output = make(measured, "coverage", **REUSE)
+    assert status == 0
+    assert b"Application coverage: 1/1" in output
 
 
 def test_nested_worktree_is_ignored(checkout: Path) -> None:

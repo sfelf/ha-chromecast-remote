@@ -110,15 +110,19 @@ def test_interruption_and_retry(
     with patch("scripts.check_coverage.subprocess.run") as run:
         run.return_value = subprocess.CompletedProcess([], -15, b"", b"")
         assert check_coverage.main() == 1
-        run.assert_called_once()
+        assert run.call_count == 2  # The second run looks for a fault in the tests.
         run.return_value.returncode = 0
         assert check_coverage.main() == 1  # No fresh report.
 
         def complete(
-            command: list[str], **kwargs: object
+            command: list[str], env: dict[str, str], **kwargs: object
         ) -> subprocess.CompletedProcess[bytes]:
             if "json" in command:
+                assert "--rcfile=selected.toml" in command
                 write_report(Path(command[command.index("-o") + 1]), 1, 1)
+            else:
+                selected = Path(env["COVERAGE_FILE"]).with_name("selected")
+                selected.write_text("selected.toml")
             return subprocess.CompletedProcess(command, 0, b"", b"")
 
         run.side_effect = complete
