@@ -24,16 +24,18 @@ Development starts at `0.1.0-dev0`. The lock may normalize the spelling to `0.1.
 - `make format` applies Ruff formatting. Run it only when you intend to edit files.
 - `make format-check` checks formatting without edits.
 - `make lint` checks Python code with Ruff.
-- `make typecheck` runs strict mypy over tests, tools and application code.
+- `make typecheck` passes the Python source and stub files in the Git inventory to strict mypy, including tests and tools.
 - `make test` runs pytest offline and requires the schema smoke test to pass. The smoke test accepts an integer and rejects a string using a local Draft 2020-12 schema. Missing, skipped and empty runs fail verification. For focused debugging use `uv run --locked --offline python -m pytest tests/test_environment.py`.
 
 ## Application coverage
 
-`make coverage` runs the same required tests once. Git supplies tracked and non-ignored untracked Python files, including modules that tests never import. Keep tests in `tests/` and development helpers in `scripts/`. Both are excluded from application coverage. Review any new exclusions or source layouts. Without application code, successful tests report **unmeasured** with no application percentage.
+`make coverage` runs the same required tests once. Type checking and coverage reporting start from the same Git inventory of tracked and non-ignored untracked files. An ignored build product stays out of both input lists until added to Git, even with `git add -f`. Coverage counts application modules that tests never import. Keep tests in `tests/` and development helpers in `scripts/`. Both are excluded from application coverage. Review any new exclusions or source layouts. Without application code, successful tests report **unmeasured** with no application percentage.
 
 At least 90% of all statement and branch opportunities combined must execute. Comparisons use exact counts. Every designated critical module must cover 100% of its branch destinations. Add its exact repository-relative Python path to `tool.foundation.critical` in `pyproject.toml` in the PR introducing isolation, authorization, validation, identity, targeting, privacy or retry decisions in production. Review moves and removals explicitly. The initial list is empty. Missing modules or incomplete reports fail the check. Restore the inventory or measurement and rerun from clean inputs.
 
 ## Privacy
+
+`make setup`, `make privacy` and `make check` run the scanner before uv loads project metadata. The scanner uses the pinned interpreter and standard library with project, config and environment file discovery disabled. Only setup may download the interpreter. No project virtual environment is required for scanning.
 
 Run `make privacy` before staging. It checks the current worktree, including tracked files (even force-added ignored files) and non-ignored untracked files. It excludes Git history and ignored local state. Stage deletions and remove unsupported links or special files before rerunning. Each eligible file goes to Gitleaks on standard input with full redaction and built-in rules. Repository-specific rules also check nested filenames, escapes and repeated percent encoding. This cannot detect every possible secret or encoding.
 
@@ -48,7 +50,9 @@ Only the clean result succeeds. Never publish raw findings, filenames, paths or 
 
 ## Run all checks
 
-Run `make check` after setup. It checks the locked environment and runs privacy before formatting checks, lint, type checking and the coverage run. The coverage run includes the mandatory smoke test, so the suite runs once. Every stage must succeed. No verification target rewrites tracked files.
+Run `make check` after setup. It checks privacy, the locked environment, formatting, lint, types and coverage in that order. The coverage run includes the mandatory smoke test, so the suite runs once. Every stage must succeed. No verification target rewrites tracked files.
+
+After a clean scan, `SETUP_FAILED` or `ENVIRONMENT_INVALID` means dependency setup or environment verification failed. Check the pinned tools, project metadata and lockfile privately. Confirm access to public downloads during setup. These steps suppress raw diagnostics because parser errors can include source lines.
 
 GitHub Actions runs the same setup and check commands on pull requests and pushes to `main`. It also checks for tracked changes. The workflow has read-only contents access, persists no checkout credentials and needs no repository secrets.
 

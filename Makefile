@@ -2,17 +2,16 @@ PIN = "$$(cat .python-version)"
 RUN := uv run --locked --offline --python $(PIN)
 GITLEAKS_VERSION := 8.30.1
 
-.PHONY: setup prerequisites verify-environment
-setup: prerequisites
-	uv sync --locked --python $(PIN)
+.PHONY: setup verify-environment
+# Only setup may provision the pinned interpreter for the standard-library scan.
+setup: BOOTSTRAP_FLAGS =
+setup: privacy
+	@uv sync --locked --python $(PIN) >/dev/null 2>&1 || { echo SETUP_FAILED; exit 1; }
 	@$(MAKE) --no-print-directory verify-environment
 
-prerequisites:
-	@test -n $(PIN) && test -f uv.lock
-	@test "$$(gitleaks version 2>/dev/null)" = "$(GITLEAKS_VERSION)" || { echo "SCAN_INCOMPLETE"; exit 1; }
-
 verify-environment:
-	@$(RUN) python -c 'import platform, sys; sys.exit(platform.python_version() != sys.argv[1])' $(PIN)
+	@$(RUN) python -c 'import platform, sys; sys.exit(platform.python_version() != sys.argv[1])' $(PIN) \
+		>/dev/null 2>&1 || { echo ENVIRONMENT_INVALID; exit 1; }
 
 .PHONY: format format-check lint typecheck
 format:
@@ -22,7 +21,7 @@ format-check:
 lint:
 	$(RUN) ruff check .
 typecheck:
-	$(RUN) mypy .
+	$(RUN) python -m scripts.check_types
 
 .PHONY: test
 test:
@@ -33,8 +32,18 @@ coverage:
 	$(RUN) python -m scripts.check_coverage
 
 .PHONY: privacy
-privacy: prerequisites
-	@$(RUN) python -m scripts.check_privacy
+BOOTSTRAP_FLAGS := --offline
+privacy:
+	@test "$$(gitleaks version 2>/dev/null)" = "$(GITLEAKS_VERSION)" || { echo SCAN_INCOMPLETE; exit 1; }
+	@test ! -L .python-version && test -f .python-version && \
+		grep -Eq '^3\.[0-9]+\.[0-9]+$$' .python-version 2>/dev/null || { echo SCAN_INCOMPLETE; exit 1; }
+	@status=0; result=$$(uv run --no-config --no-project --no-env-file $(BOOTSTRAP_FLAGS) \
+		--python $(PIN) python -BS -m scripts.check_privacy 2>/dev/null) || status=$$?; \
+	case "$$status:$$result" in \
+		0:PRIVACY_OK) echo PRIVACY_OK ;; \
+		1:SECRET_DETECTED|1:PROHIBITED_FILE) echo "$$result"; exit 1 ;; \
+		*) echo SCAN_INCOMPLETE; exit 1 ;; \
+	esac
 
 .PHONY: check
 check: privacy

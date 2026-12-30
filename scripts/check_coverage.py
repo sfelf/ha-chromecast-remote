@@ -84,15 +84,25 @@ def verify() -> bool:
         # Keep both raw data and the report unique to this run.
         env = dict(os.environ, COVERAGE_FILE=str(Path(directory) / ".coverage"))
         if files:
-            command.extend(["--cov=.", "--cov-branch", "--cov-report="])
+            command.extend(["--cov", "--cov-branch", "--cov-report="])
         if subprocess.run(command, env=env, check=False).returncode:
             return False
         if not files:
             print("Application coverage: unmeasured")
             return True
         report = Path(directory) / "coverage.json"
+        # Explicit report inputs count unused modules without walking ignored trees.
         subprocess.run(
-            [sys.executable, "-m", "coverage", "json", "-o", str(report)],
+            [
+                sys.executable,
+                "-m",
+                "coverage",
+                "json",
+                "-o",
+                str(report),
+                "--",
+                *sorted(files),
+            ],
             env=env,
             capture_output=True,
             check=True,

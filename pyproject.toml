@@ -27,14 +27,9 @@ extend-select = ["I"]
 [tool.mypy]
 python_version = "3.14"
 strict = true
-exclude = ['^\.venv/']
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.foundation]
 critical = []
-
-[tool.coverage.report]
-omit = ["tests/*", "scripts/*", ".venv/*"]
-include_namespace_packages = true

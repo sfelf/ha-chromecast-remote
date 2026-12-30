@@ -107,7 +107,7 @@ def test_interruption_and_retry(
             command: list[str], **kwargs: object
         ) -> subprocess.CompletedProcess[str]:
             if "json" in command:
-                write_report(Path(command[-1]), 1, 1)
+                write_report(Path(command[command.index("-o") + 1]), 1, 1)
             return subprocess.CompletedProcess(command, 0)
 
         run.side_effect = complete
