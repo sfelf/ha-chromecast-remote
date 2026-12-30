@@ -48,11 +48,17 @@ def test_critical_isolation_preserves_other_tables() -> None:
     }
 
 
+# The type checks need these mypy settings. Others can name files a copy lacks.
+MYPY_SETTINGS = {"python_version", "strict", "explicit_package_bases"}
+
+
 def without_project_rules(config: str) -> str:
     """Drop settings that disposable checkouts lack files for or cannot satisfy."""
     project = tomllib.loads(config)
     for tool in ("coverage", "pytest", "ruff"):
         project["tool"].pop(tool, None)
+    mypy = project["tool"]["mypy"]
+    project["tool"]["mypy"] = {key: mypy[key] for key in mypy.keys() & MYPY_SETTINGS}
     return tomli_w.dumps(project)
 
 
@@ -68,6 +74,9 @@ extend = "ruff-base.toml"
 extend-select = ["D"]
 [tool.mypy]
 strict = true
+plugins = ["typing_plugin.py"]
+[[tool.mypy.overrides]]
+module = "example"
 """
     assert tomllib.loads(without_project_rules(config))["tool"] == {
         "mypy": {"strict": True},
@@ -104,10 +113,10 @@ def checkout(
     config = (ROOT / "pyproject.toml").read_text()
     config = without_project_rules(without_critical(config))
     (tmp_path / "pyproject.toml").write_text(config)
-    for directory in ("scripts", "tests"):
-        (tmp_path / directory).mkdir()
-    for source in (ROOT / "scripts").glob("*.py"):
-        shutil.copyfile(source, tmp_path / "scripts" / source.name)
+    # Copy the whole tree, because a script can import from a subpackage.
+    ignored = shutil.ignore_patterns("__pycache__")
+    shutil.copytree(ROOT / "scripts", tmp_path / "scripts", ignore=ignored)
+    (tmp_path / "tests").mkdir()
     # The project's conftest.py can import helpers or modules this copy lacks.
     for name, copy in (
         ("guards.py", "conftest.py"),
