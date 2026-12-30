@@ -36,6 +36,19 @@ Keep one runtime per TV. Store optional feature choices separately from the nati
 
 Use separate command and feedback destinations for external audio when needed. Only offer infrared profile mapping for a selected infrared route. Prefer verified local volume when headphones are active. Never transfer the previous output's level to a new destination.
 
+## Names
+
+The project is called HA Chromecast Remote, and its repository and planned Marketplace listing keep that name. The parts below use brand-neutral names.
+
+| Item | Name |
+| --- | --- |
+| Integration domain and `custom_components/` folder | `multi_tv_remote` |
+| Dashboard card type | `custom:multi-tv-remote-card` |
+| Companion display name | `Multi TV Remote Companion` |
+| Android application ID | `io.github.sfelf.multitvremote` |
+
+Chromecast is a Google trademark. [Google Play's policy](https://support.google.com/googleplay/android-developer/answer/9888072) tells developers not to use another party's brand names without permission, so the companion avoids it. The integration and card names are a precaution. HACS and the Marketplace do not require them. After a release, a new domain or card type would break existing setups and dashboards, and Android would treat a new application ID as a different app.
+
 ## Distribution goals
 
 Use one source repository and release the Home Assistant integration with a tested card bundle. Version the optional Android application independently. A real pairing flow, installation process, supported versions and distribution channels require later verification. The first proof excludes real credentials, device permissions and network transport.

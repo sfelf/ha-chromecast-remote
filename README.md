@@ -25,4 +25,4 @@ Use three simulated TVs. Rename one TV's entities, remove an optional connection
 | [GitHub Issues](https://github.com/sfelf/ha-chromecast-remote/issues) | Current tasks, acceptance criteria and blockers |
 | [Contributing](CONTRIBUTING.md) | Development workflow and privacy checks |
 
-This is an independent community project. Please use synthetic examples in all public discussions.
+This is an independent community project. It is not affiliated with or endorsed by Google or the Open Home Foundation. Please use synthetic examples in all public discussions.
