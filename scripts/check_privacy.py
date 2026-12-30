@@ -1,0 +1,107 @@
+"""Scan repository files without emitting their names, contents or tool output."""
+
+import os
+import re
+import subprocess
+import sys
+from fnmatch import fnmatchcase
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote
+
+from scripts.inventory import inventory
+
+PROHIBITED = (
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.jks",
+    "*.keystore",
+    "local.properties",
+    "secrets.yaml",
+    "configuration.yaml",
+    ".storage",
+    ".ha",
+    ".android",
+    "adbkey*",
+    "*.log",
+    "*.db",
+    "*.db-*",
+    "*.sqlite*",
+    "*.zip",
+    "*.tar",
+    "*.tar.gz",
+    "*.apk",
+    "*.aab",
+    "*.pcap*",
+    "*.har",
+    "*.hprof",
+)
+ESCAPE = re.compile(r"\\(?:u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2}))")
+FINDING = 12
+
+
+def prohibited(name: str) -> bool:
+    # Inspection only. Never reopen a decoded path or include it in a diagnostic.
+    for _ in range(8):
+        if not name.isprintable() or re.search(r"\\[abfnrtv0]", name):
+            return True
+        parts = re.split(r"[/\\]", name.casefold())
+        if any(fnmatchcase(part, pattern) for part in parts for pattern in PROHIBITED):
+            return True
+        decoded = ESCAPE.sub(
+            lambda match: chr(int(match[1] or match[2], 16)),
+            unquote(name, errors="strict"),
+        )
+        if decoded == name:
+            return False
+        name = decoded
+    return True
+
+
+def scan(root: Path) -> str:
+    names = inventory(root)
+    if any(prohibited(name) for name in names):
+        return "PROHIBITED_FILE"
+
+    # Use the built-in rules, independent of local ignore and configuration files.
+    with TemporaryDirectory() as work:
+        for name in sorted(names):
+            with (root / name).open("rb") as source:
+                result = subprocess.run(
+                    [
+                        "gitleaks",
+                        "stdin",
+                        "--redact=100",
+                        "--no-banner",
+                        "--ignore-gitleaks-allow",
+                        "--log-level=error",
+                        f"--exit-code={FINDING}",
+                    ],
+                    env={"PATH": os.environ["PATH"]},
+                    cwd=work,
+                    stdin=source,
+                    capture_output=True,
+                    timeout=60,
+                    check=False,
+                )
+            if result.returncode == FINDING:
+                return "SECRET_DETECTED"
+            if result.returncode or result.stderr or result.stdout:
+                return "SCAN_INCOMPLETE"
+    return "PRIVACY_OK"
+
+
+def main() -> int:
+    try:
+        status = scan(Path.cwd())
+    except OSError, ValueError, KeyError, subprocess.SubprocessError, KeyboardInterrupt:
+        status = "SCAN_INCOMPLETE"
+    print(status)
+    return int(status != "PRIVACY_OK")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

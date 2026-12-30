@@ -1,5 +1,7 @@
 # Contributing to HA Chromecast Remote
 
+Follow the [development and testing guide](docs/testing.md) to install the pinned tools and run the same checks as CI.
+
 ## Plan and review
 
 - Track each change in a GitHub issue with a clear outcome, limits, acceptance checks and direct prerequisites.

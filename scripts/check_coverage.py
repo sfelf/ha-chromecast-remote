@@ -1,0 +1,119 @@
+"""Require evidence for every production Python file, including unused modules."""
+
+import json
+import os
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from scripts.inventory import inventory
+
+
+def sources(root: Path) -> tuple[set[str], set[str]]:
+    files = {
+        name
+        for name in inventory(root)
+        if name.endswith(".py") and not name.startswith(("tests/", "scripts/"))
+    }
+    with (root / "pyproject.toml").open("rb") as config:
+        paths = tomllib.load(config)["tool"]["foundation"]["critical"]
+    if not isinstance(paths, list) or any(
+        not isinstance(path, str) or path not in files for path in paths
+    ):
+        raise ValueError("Invalid critical module")
+    return files, set(paths)
+
+
+def counts(
+    summary: dict[str, int], total: str, hits: str, misses: str
+) -> tuple[int, int]:
+    size, covered, missed = summary[total], summary[hits], summary[misses]
+    if (
+        any(type(n) is not int or n < 0 for n in (size, covered, missed))
+        or covered + missed != size
+    ):
+        raise ValueError("Invalid counts")
+    return covered, size
+
+
+def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
+    data = json.loads(report.read_bytes())
+    if (
+        data["meta"]["branch_coverage"] is not True
+        or not isinstance(data["files"], dict)
+        or set(data["files"]) != files
+        or not critical <= files
+    ):
+        raise ValueError("Incomplete report")
+
+    hits = total = 0
+    missed_critical = False
+    for name in files:
+        summary = data["files"][name]["summary"]
+        lines, statements = counts(
+            summary, "num_statements", "covered_lines", "missing_lines"
+        )
+        taken, branches = counts(
+            summary, "num_branches", "covered_branches", "missing_branches"
+        )
+        hits += lines + taken
+        total += statements + branches
+        if name in critical:
+            if not branches:
+                print("Critical module has no branches")
+            missed_critical |= taken != branches
+
+    if total:
+        print(f"Application coverage: {hits}/{total} ({100 * hits / total:.2f}%)")
+    else:
+        print("Application coverage: unmeasured")
+    below_target = 10 * hits < 9 * total
+    if below_target:
+        print("Application coverage below 90% before rounding")
+    if missed_critical:
+        print("Missing critical branches")
+    return not (below_target or missed_critical)
+
+
+def verify() -> bool:
+    files, critical = sources(Path.cwd())
+    command = [sys.executable, "-m", "pytest", "tests", "--require-smoke", "-q"]
+    with TemporaryDirectory() as directory:
+        # Keep both raw data and the report unique to this run.
+        env = dict(os.environ, COVERAGE_FILE=str(Path(directory) / ".coverage"))
+        if files:
+            command.extend(["--cov=.", "--cov-branch", "--cov-report="])
+        if subprocess.run(command, env=env, check=False).returncode:
+            return False
+        if not files:
+            print("Application coverage: unmeasured")
+            return True
+        report = Path(directory) / "coverage.json"
+        subprocess.run(
+            [sys.executable, "-m", "coverage", "json", "-o", str(report)],
+            env=env,
+            capture_output=True,
+            check=True,
+        )
+        return evaluate(report, files, critical)
+
+
+def main() -> int:
+    try:
+        return 0 if verify() else 1
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        subprocess.SubprocessError,
+        RecursionError,
+    ):
+        print("COVERAGE_INCOMPLETE")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

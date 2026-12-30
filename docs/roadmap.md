@@ -6,7 +6,8 @@ The first cycle proves that a new TV can join the remote without room-specific c
 
 | ID | Deliverable | Direct prerequisites |
 | --- | --- | --- |
-| C0 | Define shared contract fixtures and expected outcomes | None |
+| [F0](https://github.com/sfelf/ha-chromecast-remote/issues/10) | Establish the locked Python environment and automated checks | None |
+| [C0](https://github.com/sfelf/ha-chromecast-remote/issues/1) | Define shared contract fixtures and expected outcomes | F0 |
 | A1 | Resolve independent TV capabilities and playback state | C0 |
 | B1 | Produce portable Android playback reports | C0 |
 | C1 | Establish isolated verification and selector regression tests | C0 |
@@ -15,6 +16,8 @@ The first cycle proves that a new TV can join the remote without room-specific c
 | C2 | Verify cross-runtime compatibility and isolation | A2, B2, C1 |
 
 GitHub Issues record the work. Each issue states its direct prerequisites and uses GitHub's **Blocked by** relationship. An open prerequisite blocks its dependent issue. Branches A, B and C can progress independently once C0 is accepted. Recheck the linked issues before starting work.
+
+Start C0 from the F0 revision reviewed and merged into `main` by the repository owner after the checks pass. Record the merged revision and rerun the [development checks](testing.md) after any intervening toolchain changes.
 
 ## Ownership
 

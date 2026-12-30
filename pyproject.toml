@@ -1,0 +1,40 @@
+[project]
+name = "ha-chromecast-remote"
+version = "0.1.0-dev0"
+requires-python = ">=3.14.2"
+dependencies = []
+
+[tool.uv]
+package = false
+required-version = "==0.14.0"
+
+[dependency-groups]
+dev = [
+    "jsonschema",
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "types-jsonschema",
+]
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+exclude = ['^\.venv/']
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.foundation]
+critical = []
+
+[tool.coverage.report]
+omit = ["tests/*", "scripts/*", ".venv/*"]
+include_namespace_packages = true

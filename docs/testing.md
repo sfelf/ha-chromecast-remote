@@ -1,0 +1,59 @@
+# Development checks
+
+Use Git, GNU Make, a POSIX shell, curl, tar and shasum. From a clean checkout run these commands in the repository root. The installer supports Apple Silicon macOS and x86-64 Linux. It creates a new directory and checks the official GitHub release archive SHA-256 digests before extracting the tools.
+
+```sh
+tools="$(mktemp -d)/bin"
+sh scripts/install-tools.sh "$tools"
+export PATH="$tools:$PATH"
+make setup
+make check
+git diff --exit-code -- uv.lock
+```
+
+Keep that directory on PATH for the session. On other platforms install [uv 0.14.0](https://github.com/astral-sh/uv/releases/tag/0.14.0) and [Gitleaks 8.30.1](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1) from the upstream releases and verify the published checksums. Setup can download Python and public packages. It syncs the development group into `.venv` with `uv sync --locked`. A missing or outdated lock fails setup. Restore the reviewed files or regenerate the lock intentionally in a dependency PR. Checks use the local environment offline and require no Home Assistant instance, TV or credentials.
+
+## Versions
+
+[Stable Home Assistant Core 2026.12.4](https://github.com/home-assistant/core/tree/2026.12.4) sets the Python minimum at 3.14.2 and pins development to 3.14.10. Review changes to stable Core's `pyproject.toml` and `.python-version` together. Update our minimum, interpreter pin, Ruff and mypy targets, lock and instructions in one PR. Test the pinned interpreter locally and in CI.
+
+Development starts at `0.1.0-dev0`. The lock may normalize the spelling to `0.1.0.dev0`. Immediately after each release open a PR for the next development version before further work. Update project metadata and regenerate the lock together.
+
+## Local commands
+
+- `make format` applies Ruff formatting. Run it only when you intend to edit files.
+- `make format-check` checks formatting without edits.
+- `make lint` checks Python code with Ruff.
+- `make typecheck` runs strict mypy over tests, tools and application code.
+- `make test` runs pytest offline and requires the schema smoke test to pass. The smoke test accepts an integer and rejects a string using a local Draft 2020-12 schema. Missing, skipped and empty runs fail verification. For focused debugging use `uv run --locked --offline python -m pytest tests/test_environment.py`.
+
+## Application coverage
+
+`make coverage` runs the same required tests once. Git supplies tracked and non-ignored untracked Python files, including modules that tests never import. Keep tests in `tests/` and development helpers in `scripts/`. Both are excluded from application coverage. Review any new exclusions or source layouts. Without application code, successful tests report **unmeasured** with no application percentage.
+
+At least 90% of all statement and branch opportunities combined must execute. Comparisons use exact counts. Every designated critical module must cover 100% of its branch destinations. Add its exact repository-relative Python path to `tool.foundation.critical` in `pyproject.toml` in the PR introducing isolation, authorization, validation, identity, targeting, privacy or retry decisions in production. Review moves and removals explicitly. The initial list is empty. Missing modules or incomplete reports fail the check. Restore the inventory or measurement and rerun from clean inputs.
+
+## Privacy
+
+Run `make privacy` before staging. It checks the current worktree, including tracked files (even force-added ignored files) and non-ignored untracked files. It excludes Git history and ignored local state. Stage deletions and remove unsupported links or special files before rerunning. Each eligible file goes to Gitleaks on standard input with full redaction and built-in rules. Repository-specific rules also check nested filenames, escapes and repeated percent encoding. This cannot detect every possible secret or encoding.
+
+| Result | Action |
+| --- | --- |
+| `PRIVACY_OK` | Check the staged diff and metadata before pushing. |
+| `PROHIBITED_FILE` | Keep credentials, configuration, signing files, backups and captures outside the checkout. Review the file rules in `scripts/check_privacy.py`. |
+| `SECRET_DETECTED` | Inspect changes privately and remove the sensitive material. Revoke or rotate any exposed credential first. |
+| `SCAN_INCOMPLETE` | Check Git status, permissions, file types and the pinned scanner installation. Retry after correcting the cause. |
+
+Only the clean result succeeds. Never publish raw findings, filenames, paths or reports. Reproduce false positives with invented inputs and review narrow rule changes with regression tests.
+
+## Run all checks
+
+Run `make check` after setup. It checks the locked environment and runs privacy before formatting checks, lint, type checking and the coverage run. The coverage run includes the mandatory smoke test, so the suite runs once. Every stage must succeed. No verification target rewrites tracked files.
+
+GitHub Actions runs the same setup and check commands on pull requests and pushes to `main`. It also checks for tracked changes. The workflow has read-only contents access, persists no checkout credentials and needs no repository secrets.
+
+## Dependency maintenance
+
+Dependabot checks the root uv project and GitHub Actions weekly and proposes updates against `main`. Review upstream release notes, source and compatibility. Inspect dependency and lock changes together, including transitive packages. Confirm action revisions belong to the intended release and review changes to permissions, credential handling and network access. Verify clean setup and passing PR checks before owner review and merge.
+
+Review the installer pins separately. For a uv or Gitleaks update, verify both platforms' release digests against the official repositories. Update the installer, version checks, documentation and any affected lock entries together. Test the installer in a fresh directory. Never disable a check to accept an update.

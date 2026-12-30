@@ -1,0 +1,115 @@
+import json
+import subprocess
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+
+from scripts import check_coverage
+from scripts.check_coverage import evaluate, sources
+
+
+def test_discovery(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    config = tmp_path / "pyproject.toml"
+    config.write_text("[tool.foundation]\ncritical = []")
+    for directory in ("scripts", "tests"):
+        (tmp_path / directory).mkdir()
+        (tmp_path / directory / "example.py").touch()
+    assert sources(tmp_path) == (set(), set())
+    (tmp_path / "unused.py").write_text("value = 1")
+    assert sources(tmp_path) == ({"unused.py"}, set())
+    config.write_text('[tool.foundation]\ncritical = ["missing.py"]')
+    with pytest.raises(ValueError):
+        sources(tmp_path)
+
+
+def test_missing_report(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        evaluate(tmp_path / "absent.json", {"unused.py"}, set())
+
+
+def write_report(path: Path, hits: int, total: int, missed: int = 0) -> None:
+    summary = {
+        "num_statements": total,
+        "covered_lines": hits,
+        "missing_lines": total - hits,
+        "num_branches": 2,
+        "covered_branches": 2 - missed,
+        "missing_branches": missed,
+    }
+    path.write_text(
+        json.dumps(
+            {
+                "meta": {"branch_coverage": True},
+                "files": {"app.py": {"summary": summary}},
+            }
+        )
+    )
+
+
+@pytest.mark.parametrize(
+    ("hits", "total", "passes"),
+    [
+        (6, 7, False),
+        (7, 8, True),
+        (8, 9, True),
+        (89997, 99998, False),
+    ],
+)
+def test_threshold(tmp_path: Path, hits: int, total: int, passes: bool) -> None:
+    path = tmp_path / "report.json"
+    write_report(path, hits, total)
+    assert evaluate(path, {"app.py"}, set()) is passes
+
+
+def test_critical_branches(tmp_path: Path) -> None:
+    path = tmp_path / "report.json"
+    write_report(path, 20, 20, missed=1)
+    assert evaluate(path, {"app.py"}, set())
+    assert not evaluate(path, {"app.py"}, {"app.py"})
+    write_report(path, 20, 20)
+    assert evaluate(path, {"app.py"}, {"app.py"})
+
+
+def test_incomplete_evidence(tmp_path: Path) -> None:
+    report = tmp_path / "report.json"
+    report.write_text("{")
+    with pytest.raises(ValueError):
+        evaluate(report, {"app.py"}, set())
+    write_report(report, 3, 2)
+    with pytest.raises(ValueError):
+        evaluate(report, {"app.py"}, set())
+    write_report(report, 2, 2)
+    with pytest.raises(ValueError):
+        evaluate(report, {"app.py", "other.py"}, set())
+    with pytest.raises(ValueError):
+        evaluate(report, {"app.py"}, {"other.py"})
+    report.write_text(report.read_text().replace("true", "false"))
+    with pytest.raises(ValueError):
+        evaluate(report, {"app.py"}, set())
+
+
+def test_interruption_and_retry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(check_coverage, "sources", lambda root: ({"app.py"}, set()))
+    write_report(tmp_path / "coverage.json", 1, 1)
+    with patch("scripts.check_coverage.subprocess.run") as run:
+        run.return_value.returncode = -15
+        assert check_coverage.main() == 1
+        run.assert_called_once()
+        run.return_value.returncode = 0
+        assert check_coverage.main() == 1  # No fresh report.
+
+        def complete(
+            command: list[str], **kwargs: object
+        ) -> subprocess.CompletedProcess[str]:
+            if "json" in command:
+                write_report(Path(command[-1]), 1, 1)
+            return subprocess.CompletedProcess(command, 0)
+
+        run.side_effect = complete
+        assert check_coverage.main() == 0
+        assert list(tmp_path.iterdir()) == [tmp_path / "coverage.json"]
