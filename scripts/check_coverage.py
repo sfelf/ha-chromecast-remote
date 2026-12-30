@@ -3,13 +3,17 @@
 import ast
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
+import tokenize
 import tomllib
+from collections.abc import Sequence
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import coverage
 import pytest
 
 from scripts.check_config import settings
@@ -50,11 +54,23 @@ def counts(
     return covered, size
 
 
-def hides_code(path: Path, excluded: list[int]) -> bool:
-    """Find excluded code that can run, so not an if TYPE_CHECKING block."""
-    if not excluded:
+def partial_branches(config: str) -> list[str]:
+    """List the patterns, such as a pragma, that stop coverage reporting a branch."""
+    report = coverage.Coverage(config_file=config, data_file=None)
+    patterns = report.get_option("report:partial_branches")
+    if not isinstance(patterns, list):
+        raise TypeError("Invalid branch patterns")
+    return patterns
+
+
+def hides_code(path: Path, excluded: list[int], partial: Sequence[str] = ()) -> bool:
+    """Find code that can run but is left out, so not an if TYPE_CHECKING block."""
+    if not excluded and not partial:
         return False
-    source = path.read_bytes()
+    with tokenize.open(path) as file:
+        source = file.read()
+    if any(re.search(pattern, source, re.MULTILINE) for pattern in partial):
+        return True
     allowed: set[int] = set()
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.If) and ast.unparse(node.test) in (
@@ -64,14 +80,16 @@ def hides_code(path: Path, excluded: list[int]) -> bool:
             # An else branch runs, so it is not part of the allowed block.
             allowed.update(range(node.lineno, (node.body[-1].end_lineno or 0) + 1))
     # Coverage also lists the blank and comment lines around an excluded block.
-    lines = [line.strip() for line in source.splitlines()]
+    lines = [line.strip() for line in source.split("\n")]
     return any(
-        lines[number - 1] and not lines[number - 1].startswith(b"#")
+        lines[number - 1] and not lines[number - 1].startswith("#")
         for number in set(excluded) - allowed
     )
 
 
-def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
+def evaluate(
+    report: Path, files: set[str], critical: set[str], partial: Sequence[str] = ()
+) -> bool:
     data = json.loads(report.read_bytes())
     if (
         data["meta"]["branch_coverage"] is not True
@@ -99,7 +117,7 @@ def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
             # Straight-line code has no branches, so require its statements too.
             missed_critical |= taken != branches or lines != statements
             excluded_critical |= hides_code(
-                Path(name), data["files"][name]["excluded_lines"]
+                Path(name), data["files"][name]["excluded_lines"], partial
             )
 
     if total:
@@ -145,6 +163,7 @@ def verify() -> bool:
             print("Application coverage: unmeasured")
             return True
         report = Path(directory) / "coverage.json"
+        selected = (Path(directory) / "selected").read_text()
         # Explicit report inputs count unused modules without walking ignored trees.
         result = subprocess.run(
             [
@@ -155,7 +174,7 @@ def verify() -> bool:
                 "--quiet",
                 # The policy below decides, so a configured limit must not hide it.
                 "--fail-under=0",
-                f"--rcfile={(Path(directory) / 'selected').read_text()}",
+                f"--rcfile={selected}",
                 "-o",
                 str(report),
                 "--",
@@ -168,7 +187,8 @@ def verify() -> bool:
         if result.stderr:
             print("CONFIG_INVALID")
             return False
-        return evaluate(report, files, critical)
+        partial = partial_branches(selected) if critical else []
+        return evaluate(report, files, critical, partial)
 
 
 def main() -> int:

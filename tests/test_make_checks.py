@@ -600,14 +600,27 @@ def test_explicit_coverage_selection(measured: Path, target: str) -> None:
 
 
 @pytest.mark.parametrize("critical", [True, False])
-def test_critical_module_rejects_exclusions(measured: Path, critical: bool) -> None:
+@pytest.mark.parametrize(
+    ("condition", "patterns"),
+    [
+        ("value == 2:  # pragma: no cover", []),
+        ("value == 1:  # pragma: no branch", []),
+        ("value == 1:", ["if value"]),
+    ],
+    ids=["cover", "branch", "configured"],
+)
+def test_critical_module_rejects_exclusions(
+    measured: Path, critical: bool, condition: str, patterns: list[str]
+) -> None:
+    configure(measured, "coverage.report", partial_also=patterns)
+    configure(measured, "pytest.ini_options", addopts="--cov-config=pyproject.toml")
     source = "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    import os\n\nvalue = 1\n"
     (measured / "app.py").write_text(source)
     configure(measured, "foundation", critical=["app.py"] if critical else [])
     assert make(measured, "coverage", **REUSE)[0] == 0
 
     with (measured / "app.py").open("a") as app:
-        app.write("if value == 2:  # pragma: no cover\n    value = 3\n")
+        app.write(f"if {condition}\n    value = 1\n")
     status, output = make(measured, "coverage", **REUSE)
     assert (status != 0) is critical
     assert (b"Critical module excludes code from coverage" in output) is critical
