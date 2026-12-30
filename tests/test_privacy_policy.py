@@ -70,6 +70,14 @@ def test_skipped_content_is_incomplete(repo: Path, content: bytes) -> None:
     assert check_privacy.scan(repo) == "SCAN_INCOMPLETE"
 
 
+@pytest.mark.parametrize("position", [0, 6, 12])
+def test_every_file_is_checked(repo: Path, position: int) -> None:
+    for number in range(13):
+        content = b"%PDF-1.7\nsynthetic\n" if number == position else b"synthetic\n"
+        (repo / f"file{number:02}").write_bytes(content)
+    assert check_privacy.scan(repo) == "SCAN_INCOMPLETE"
+
+
 def test_complete_scan(repo: Path) -> None:
     (repo / "empty.py").touch()
     (repo / "large.txt").write_bytes(b"synthetic " * 30_000)

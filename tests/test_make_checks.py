@@ -1,6 +1,7 @@
 """Exercise the same Make targets as CI in disposable, offline checkouts."""
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -12,6 +13,15 @@ import pytest
 import tomli_w
 
 from scripts import check_config
+
+ROOT = Path(__file__).resolve().parents[1]
+REAL_PATH = os.environ["PATH"]
+# Report a complete, clean scan in the format of the real scanner.
+CLEAN_SCANNER = """#!/bin/sh
+if [ "$1" = version ]; then echo VERSION; exit; fi
+size=$(wc -c | tr -d ' ')
+printf 'now INF scanned ~%s bytes (synthetic)\\nnow INF no leaks found\\n' "$size" >&2
+"""
 
 
 def without_critical(config: str) -> str:
@@ -36,24 +46,40 @@ def test_critical_isolation_preserves_other_tables() -> None:
     }
 
 
+@pytest.fixture(scope="session")
+def clean_scanner(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Stand in for Gitleaks in tests of other checks, which would repeat its scans."""
+    tools = tmp_path_factory.mktemp("scanner")
+    version = re.search(
+        r"^GITLEAKS_VERSION := (\S+)$", (ROOT / "Makefile").read_text(), re.MULTILINE
+    )
+    assert version
+    scanner = tools / "gitleaks"
+    scanner.write_text(CLEAN_SCANNER.replace("VERSION", version[1]))
+    scanner.chmod(0o700)
+    return tools
+
+
 @pytest.fixture
-def checkout(tmp_path: Path) -> Path:
-    root = Path(__file__).resolve().parents[1]
+def checkout(
+    tmp_path: Path, clean_scanner: Path, monkeypatch: pytest.MonkeyPatch
+) -> Path:
+    monkeypatch.setenv("PATH", f"{clean_scanner}{os.pathsep}{REAL_PATH}")
     for name in (
         ".gitignore",
         ".python-version",
         "Makefile",
         "uv.lock",
     ):
-        shutil.copyfile(root / name, tmp_path / name)
-    config = (root / "pyproject.toml").read_text()
+        shutil.copyfile(ROOT / name, tmp_path / name)
+    config = (ROOT / "pyproject.toml").read_text()
     (tmp_path / "pyproject.toml").write_text(without_critical(config))
     for directory in ("scripts", "tests"):
         (tmp_path / directory).mkdir()
-    for source in (root / "scripts").glob("*.py"):
+    for source in (ROOT / "scripts").glob("*.py"):
         shutil.copyfile(source, tmp_path / "scripts" / source.name)
     for name in ("conftest.py", "test_environment.py"):
-        shutil.copyfile(root / "tests" / name, tmp_path / "tests" / name)
+        shutil.copyfile(ROOT / "tests" / name, tmp_path / "tests" / name)
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
     return tmp_path
@@ -106,7 +132,7 @@ def test_scan_precedes_project_parsing(checkout: Path, target: str) -> None:
     (checkout / "pyproject.toml").write_text(
         f'github_token = "{marker}" invalid-syntax\n'
     )
-    status, output = make(checkout, target)
+    status, output = make(checkout, target, PATH=REAL_PATH)
     if marker.encode() in output:
         pytest.fail("Metadata reached public diagnostics", pytrace=False)
     assert status != 0

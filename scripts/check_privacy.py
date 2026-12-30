@@ -4,7 +4,9 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from fnmatch import fnmatchcase
+from itertools import repeat
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote
@@ -42,6 +44,7 @@ PROHIBITED = (
 )
 ESCAPE = re.compile(r"\\(?:u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2}))")
 FINDING = 12
+SCANNERS = 4
 # Gitleaks silently skips compressed and binary formats, so the summary must match
 # the file size. Any warning, error or changed format also fails the match.
 SCANNED = re.compile(
@@ -67,44 +70,47 @@ def prohibited(name: str) -> bool:
     return True
 
 
+def scan_file(path: Path, work: str) -> str:
+    with path.open("rb") as source:
+        size = os.fstat(source.fileno()).st_size
+        # Use the built-in rules, independent of local ignore and configuration files.
+        result = subprocess.run(
+            [
+                "gitleaks",
+                "stdin",
+                "--redact=100",
+                "--no-banner",
+                "--no-color",
+                "--ignore-gitleaks-allow",
+                "--log-level=info",
+                f"--exit-code={FINDING}",
+            ],
+            env={"PATH": os.environ["PATH"]},
+            cwd=work,
+            stdin=source,
+            capture_output=True,
+            timeout=60,
+            check=False,
+        )
+    if result.returncode == FINDING:
+        return "SECRET_DETECTED"
+    summary = SCANNED.fullmatch(result.stderr)
+    if result.returncode or result.stdout or summary is None or int(summary[1]) != size:
+        return "SCAN_INCOMPLETE"
+    return "PRIVACY_OK"
+
+
 def scan(root: Path) -> str:
     names = inventory(root)
     if any(prohibited(name) for name in names):
         return "PROHIBITED_FILE"
 
-    # Use the built-in rules, independent of local ignore and configuration files.
-    with TemporaryDirectory() as work:
-        for name in sorted(names):
-            with (root / name).open("rb") as source:
-                size = os.fstat(source.fileno()).st_size
-                result = subprocess.run(
-                    [
-                        "gitleaks",
-                        "stdin",
-                        "--redact=100",
-                        "--no-banner",
-                        "--no-color",
-                        "--ignore-gitleaks-allow",
-                        "--log-level=info",
-                        f"--exit-code={FINDING}",
-                    ],
-                    env={"PATH": os.environ["PATH"]},
-                    cwd=work,
-                    stdin=source,
-                    capture_output=True,
-                    timeout=60,
-                    check=False,
-                )
-            if result.returncode == FINDING:
-                return "SECRET_DETECTED"
-            summary = SCANNED.fullmatch(result.stderr)
-            if (
-                result.returncode
-                or result.stdout
-                or summary is None
-                or int(summary[1]) != size
-            ):
-                return "SCAN_INCOMPLETE"
+    # Starting Gitleaks takes most of the time, so check several files at once.
+    with TemporaryDirectory() as work, ThreadPoolExecutor(SCANNERS) as pool:
+        paths = (root / name for name in sorted(names))
+        for status in pool.map(scan_file, paths, repeat(work), buffersize=SCANNERS):
+            if status != "PRIVACY_OK":
+                return status
     return "PRIVACY_OK"
 
 
