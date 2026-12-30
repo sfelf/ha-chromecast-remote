@@ -48,11 +48,12 @@ def test_critical_isolation_preserves_other_tables() -> None:
     }
 
 
-def without_test_settings(config: str) -> str:
-    """Drop settings that name code, files or fixtures a disposable checkout lacks."""
+def without_project_rules(config: str) -> str:
+    """Drop test settings and lint rules that disposable samples cannot satisfy."""
     project = tomllib.loads(config)
     for tool in ("coverage", "pytest"):
         project["tool"].pop(tool, None)
+    project["tool"].get("ruff", {}).pop("lint", None)
     return tomli_w.dumps(project)
 
 
@@ -62,11 +63,16 @@ def test_settings_isolation(table: str) -> None:
 source = ["custom_components"]
 [tool.{table}]
 usefixtures = ["project_fixture"]
+[tool.ruff]
+line-length = 88
+[tool.ruff.lint]
+extend-select = ["D"]
 [tool.mypy]
 strict = true
 """
-    assert tomllib.loads(without_test_settings(config))["tool"] == {
-        "mypy": {"strict": True}
+    assert tomllib.loads(without_project_rules(config))["tool"] == {
+        "ruff": {"line-length": 88},
+        "mypy": {"strict": True},
     }
 
 
@@ -98,7 +104,7 @@ def checkout(
     ):
         shutil.copyfile(ROOT / name, tmp_path / name)
     config = (ROOT / "pyproject.toml").read_text()
-    config = without_test_settings(without_critical(config))
+    config = without_project_rules(without_critical(config))
     (tmp_path / "pyproject.toml").write_text(config)
     for directory in ("scripts", "tests"):
         (tmp_path / directory).mkdir()
@@ -134,6 +140,8 @@ def make(root: Path, target: str, **extra: str) -> tuple[int, bytes]:
         "MAKEFLAGS",
         "COVERAGE_FILE",
         "PYTEST_ADDOPTS",
+        "FORCE_COLOR",
+        "PY_COLORS",
     ):
         env.pop(key, None)
     env.update(extra)
@@ -591,6 +599,20 @@ def test_explicit_coverage_selection(measured: Path, target: str) -> None:
     assert b"Application coverage: 1/1" in output
 
 
+@pytest.mark.parametrize("critical", [True, False])
+def test_critical_module_rejects_exclusions(measured: Path, critical: bool) -> None:
+    source = "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    import os\n\nvalue = 1\n"
+    (measured / "app.py").write_text(source)
+    configure(measured, "foundation", critical=["app.py"] if critical else [])
+    assert make(measured, "coverage", **REUSE)[0] == 0
+
+    with (measured / "app.py").open("a") as app:
+        app.write("if value == 2:  # pragma: no cover\n    value = 3\n")
+    status, output = make(measured, "coverage", **REUSE)
+    assert (status != 0) is critical
+    assert (b"Critical module excludes code from coverage" in output) is critical
+
+
 def test_configured_limit_keeps_application_result(measured: Path) -> None:
     configure(measured, "pytest.ini_options", addopts="--cov=app")
     configure(measured, "coverage.report", fail_under=90)
@@ -605,6 +627,14 @@ def test_inherited_options_are_dropped(
 ) -> None:
     monkeypatch.setenv("PYTEST_ADDOPTS", "--cov=synthetic_missing")
     assert make(measured, "coverage", **REUSE)[0] == 0
+
+
+@pytest.mark.parametrize("name", ["FORCE_COLOR", "PY_COLORS"])
+def test_inherited_colors_are_dropped(
+    checkout: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    monkeypatch.setenv(name, "1")
+    assert b"\x1b[" not in make(checkout, "test", **REUSE)[1]
 
 
 def test_other_pytest_configuration_is_ignored(measured: Path) -> None:

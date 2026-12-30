@@ -1,5 +1,6 @@
 """Require evidence for every production Python file, including unused modules."""
 
+import ast
 import json
 import os
 import shlex
@@ -49,6 +50,27 @@ def counts(
     return covered, size
 
 
+def hides_code(path: Path, excluded: list[int]) -> bool:
+    """Find excluded code that can run, so not an if TYPE_CHECKING block."""
+    if not excluded:
+        return False
+    source = path.read_bytes()
+    allowed: set[int] = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.If) and ast.unparse(node.test) in (
+            "TYPE_CHECKING",
+            "typing.TYPE_CHECKING",
+        ):
+            # An else branch runs, so it is not part of the allowed block.
+            allowed.update(range(node.lineno, (node.body[-1].end_lineno or 0) + 1))
+    # Coverage also lists the blank and comment lines around an excluded block.
+    lines = [line.strip() for line in source.splitlines()]
+    return any(
+        lines[number - 1] and not lines[number - 1].startswith(b"#")
+        for number in set(excluded) - allowed
+    )
+
+
 def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
     data = json.loads(report.read_bytes())
     if (
@@ -60,7 +82,7 @@ def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
         raise ValueError("Incomplete report")
 
     hits = total = 0
-    missed_critical = False
+    missed_critical = excluded_critical = False
     for name in files:
         summary = data["files"][name]["summary"]
         lines, statements = counts(
@@ -76,6 +98,9 @@ def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
                 print("Critical module has no branches")
             # Straight-line code has no branches, so require its statements too.
             missed_critical |= taken != branches or lines != statements
+            excluded_critical |= hides_code(
+                Path(name), data["files"][name]["excluded_lines"]
+            )
 
     if total:
         print(f"Application coverage: {hits}/{total} ({100 * hits / total:.2f}%)")
@@ -86,7 +111,9 @@ def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
         print("Application coverage below 90% before rounding")
     if missed_critical:
         print("Missing critical branches or statements")
-    return not (below_target or missed_critical)
+    if excluded_critical:
+        print("Critical module excludes code from coverage")
+    return not (below_target or missed_critical or excluded_critical)
 
 
 def coverage_options() -> list[str]:

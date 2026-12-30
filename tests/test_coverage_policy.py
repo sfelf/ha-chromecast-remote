@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from scripts import check_coverage
-from scripts.check_coverage import evaluate, sources
+from scripts.check_coverage import evaluate, hides_code, sources
 
 
 def test_discovery(tmp_path: Path) -> None:
@@ -44,7 +44,7 @@ def write_report(
         json.dumps(
             {
                 "meta": {"branch_coverage": True},
-                "files": {"app.py": {"summary": summary}},
+                "files": {"app.py": {"summary": summary, "excluded_lines": []}},
             }
         )
     )
@@ -81,6 +81,25 @@ def test_critical_statements_without_branches(tmp_path: Path) -> None:
     assert not evaluate(path, {"app.py"}, {"app.py"})
     write_report(path, 40, 40, branches=0)
     assert evaluate(path, {"app.py"}, {"app.py"})
+
+
+@pytest.mark.parametrize(
+    ("source", "excluded", "hidden"),
+    [
+        ("if x:  # pragma: no cover\n    y = 1\n", [1, 2], True),
+        ("if TYPE_CHECKING:\n    import os\n\n# note\n", [1, 2, 3, 4], False),
+        ("if typing.TYPE_CHECKING:\n    import os\n", [1, 2], False),
+        ("if TYPE_CHECKING:\n    x = 1\nelse:\n    x = 2\n", [1, 2, 4], True),
+        ("if not TYPE_CHECKING:\n    x = 1\n", [1, 2], True),
+    ],
+    ids=["pragma", "types", "qualified", "else", "negated"],
+)
+def test_critical_exclusions(
+    tmp_path: Path, source: str, excluded: list[int], hidden: bool
+) -> None:
+    path = tmp_path / "app.py"
+    path.write_text(source)
+    assert hides_code(path, excluded) is hidden
 
 
 def test_incomplete_evidence(tmp_path: Path) -> None:
