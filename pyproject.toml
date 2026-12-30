@@ -16,6 +16,7 @@ dev = [
     "pytest",
     "pytest-cov",
     "ruff",
+    "tomli-w>=1.2.0",
     "types-jsonschema",
 ]
 

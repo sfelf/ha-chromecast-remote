@@ -1,7 +1,6 @@
 """Exercise the same Make targets as CI in disposable, offline checkouts."""
 
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -9,21 +8,29 @@ import tomllib
 from pathlib import Path
 
 import pytest
+import tomli_w
 
 
 def without_critical(config: str) -> str:
     """Drop designated modules, which disposable checkouts do not contain."""
-    result, found = re.subn(
-        r"^critical = \[.*?\]", "critical = []", config, flags=re.DOTALL | re.MULTILINE
-    )
-    assert found == 1
-    return result
+    project = tomllib.loads(config)
+    project["tool"]["foundation"]["critical"] = []
+    return tomli_w.dumps(project)
 
 
 @pytest.mark.parametrize("paths", ['["app.py"]', '[\n    "app.py",\n    "b.py",\n]'])
 def test_without_critical(paths: str) -> None:
     config = without_critical(f"[tool.foundation]\ncritical = {paths}\nother = [1]\n")
     assert tomllib.loads(config)["tool"]["foundation"] == {"critical": [], "other": [1]}
+
+
+def test_critical_isolation_preserves_other_tables() -> None:
+    config = '[tool.other]\ncritical = [1]\n[tool.foundation]\ncritical=["policy].py"] # keep separate\n'
+    result = tomllib.loads(without_critical(config))
+    assert result["tool"] == {
+        "foundation": {"critical": []},
+        "other": {"critical": [1]},
+    }
 
 
 @pytest.fixture
@@ -65,7 +72,20 @@ def make(root: Path, target: str, **extra: str) -> tuple[int, bytes]:
     return run.returncode, run.stdout + run.stderr
 
 
-@pytest.mark.parametrize("target", ["setup", "privacy", "check"])
+PROJECT_TARGETS = [
+    "setup",
+    "verify-environment",
+    "format",
+    "format-check",
+    "lint",
+    "typecheck",
+    "test",
+    "coverage",
+    "check",
+]
+
+
+@pytest.mark.parametrize("target", ["privacy", *PROJECT_TARGETS])
 def test_scan_precedes_project_parsing(checkout: Path, target: str) -> None:
     # Assemble an invented detector match only inside the temporary checkout.
     marker = "ghp_" + "Fy7zaNTVqM6XluJ0Pp" + "GfD82oVcARZ53t4nir"
@@ -80,17 +100,18 @@ def test_scan_precedes_project_parsing(checkout: Path, target: str) -> None:
     assert not (checkout / ".venv").exists()
 
 
-@pytest.mark.parametrize("target", ["setup", "check"])
+@pytest.mark.parametrize("target", PROJECT_TARGETS)
 def test_metadata_error_after_clean_scan(checkout: Path, target: str) -> None:
     (checkout / "pyproject.toml").write_text('label = "synthetic-label" invalid\n')
     status, output = make(checkout, target)
+    if b"synthetic-label" in output:
+        pytest.fail("Project parsing exposed metadata", pytrace=False)
     assert status != 0
     assert b"PRIVACY_OK" in output
-    assert b"synthetic-label" not in output
     assert (b"SETUP_FAILED" if target == "setup" else b"ENVIRONMENT_INVALID") in output
 
 
-@pytest.mark.parametrize("target", ["setup", "check"])
+@pytest.mark.parametrize("target", ["privacy", *PROJECT_TARGETS])
 def test_unpinned_uv_is_rejected(checkout: Path, tmp_path: Path, target: str) -> None:
     real = shutil.which("uv")
     assert real
@@ -109,6 +130,56 @@ def test_unpinned_uv_is_rejected(checkout: Path, tmp_path: Path, target: str) ->
 
 # Reuse the verified environment read-only, so an emptied uv cache cannot break checks.
 REUSE = {"UV_PROJECT_ENVIRONMENT": sys.prefix, "UV_NO_SYNC": "1"}
+
+
+@pytest.mark.parametrize("target", ["check", "typecheck"])
+@pytest.mark.parametrize(
+    "setting",
+    [
+        'strict = "synthetic-label"',
+        "strict = false",
+        "",
+        'strict = true\nunknown_setting = "synthetic-label"',
+    ],
+    ids=["invalid", "disabled", "missing", "warning"],
+)
+def test_invalid_mypy_configuration(checkout: Path, target: str, setting: str) -> None:
+    config = checkout / "pyproject.toml"
+    config.write_text(config.read_text().replace("strict = true", setting))
+    (checkout / "scripts/example.py").write_text(
+        "def untyped(value):\n    return value\n"
+    )
+    status, output = make(checkout, target, **REUSE)
+    if b"synthetic-label" in output:
+        pytest.fail("mypy exposed metadata", pytrace=False)
+    assert status != 0
+    assert b"PRIVACY_OK" in output
+    assert b"CONFIG_INVALID" in output
+
+
+@pytest.mark.parametrize("target", ["check", "format", "format-check", "lint"])
+def test_invalid_ruff_configuration(checkout: Path, target: str) -> None:
+    config = checkout / "pyproject.toml"
+    config.write_text(
+        config.read_text().replace(
+            "[tool.ruff]", '[tool.ruff]\nline-length = "synthetic-label"'
+        )
+    )
+    status, output = make(checkout, target, **REUSE)
+    if b"synthetic-label" in output:
+        pytest.fail("Ruff exposed metadata", pytrace=False)
+    assert status != 0
+    assert b"PRIVACY_OK" in output
+    assert b"CONFIG_INVALID" in output
+
+
+def test_strict_type_error_is_reported(checkout: Path) -> None:
+    (checkout / "scripts/example.py").write_text(
+        "def untyped(value):\n    return value\n"
+    )
+    status, output = make(checkout, "typecheck", **REUSE)
+    assert status != 0
+    assert b"no-untyped-def" in output
 
 
 def test_typecheck_accepts_adjacent_stub(checkout: Path) -> None:

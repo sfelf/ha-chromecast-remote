@@ -21,11 +21,13 @@ Development starts at `0.1.0-dev0`. The lock may normalize the spelling to `0.1.
 
 ## Local commands
 
+Every Make target requires the pinned uv and runs the privacy scan before project discovery. After a clean scan, standalone checks and `make format` use the same locked environment and configuration checks as `make check`. Run `make setup` first. Tests use the locked development dependency `tomli-w` to write disposable copies of the project settings with only the critical module list cleared.
+
 - `make format` applies Ruff formatting. Run it only when you intend to edit files.
 - `make format-check` checks formatting without edits.
 - `make lint` checks Python code with Ruff.
 - `make typecheck` passes the Python source and stub files in the Git inventory to strict mypy, including tests and tools.
-- `make test` runs pytest offline and requires the schema smoke test to pass. The smoke test accepts an integer and rejects a string using a local Draft 2020-12 schema. Missing, skipped and empty runs fail verification. For focused debugging use `uv run --locked --offline python -m pytest tests/test_environment.py`.
+- `make test` runs pytest offline and requires the schema smoke test to pass. The smoke test accepts an integer and rejects a string using a local Draft 2020-12 schema. Missing, skipped and empty runs fail verification. For focused debugging, run `make verify-environment` first. After it passes, run `.venv/bin/python -m pytest tests/test_environment.py` on the same checkout.
 
 ## Application coverage
 
@@ -35,7 +37,7 @@ At least 90% of all statement and branch opportunities combined must execute. Co
 
 ## Privacy
 
-`make setup`, `make privacy` and `make check` run the scanner before uv loads project metadata. The scanner uses the pinned interpreter and standard library with project, config and environment file discovery disabled. Only setup may download the interpreter. No project virtual environment is required for scanning.
+The scanner uses the pinned interpreter and standard library with project, config and environment file discovery disabled. Only setup may download the interpreter. No project virtual environment is required for scanning.
 
 Run `make privacy` before staging. It checks the current worktree, including tracked files (even force-added ignored files) and non-ignored untracked files. It excludes Git history and ignored local state. Stage deletions and remove unsupported links or special files before rerunning. Each eligible file goes to Gitleaks on standard input with full redaction and built-in rules. Gitleaks must report scanning every byte. It skips compressed and many binary formats, so those files fail as `SCAN_INCOMPLETE`. Standard input has no filename, so the built-in rules limited to PHP, Terraform, Kubernetes YAML and NuGet paths do not run. The repository rules cover PKCS #12 filenames instead. Repository-specific rules also check nested filenames, escapes and repeated percent encoding. This cannot detect every possible secret or encoding.
 
@@ -50,9 +52,11 @@ Only the clean result succeeds. Never publish raw findings, filenames, paths or 
 
 ## Run all checks
 
-Run `make check` after setup. It checks privacy, the locked environment, formatting, lint, types and coverage in that order. The coverage run includes the mandatory smoke test, so the suite runs once. Every stage must succeed. No verification target rewrites tracked files.
+Run `make check` after setup. It checks the pinned uv, privacy, the locked environment, tool configuration, formatting, lint, types and coverage in that order. The coverage run includes the mandatory smoke test, so the suite runs once. Every stage must succeed. No verification target rewrites tracked files.
 
-After a clean scan, `SETUP_FAILED` or `ENVIRONMENT_INVALID` means dependency setup or environment verification failed. Check the pinned tools, project metadata and lockfile privately. Confirm access to public downloads during setup. These steps suppress raw diagnostics because parser errors can include source lines.
+`SETUP_FAILED` or `ENVIRONMENT_INVALID` signals a version, setup or environment failure. Check tool versions, project metadata and the lockfile privately. Confirm access to public downloads during setup.
+
+`CONFIG_INVALID` stops verification before source checks. Inspect `[tool.mypy]` and `[tool.ruff]` in `pyproject.toml` privately. Strict mode requires `strict = true` as a TOML boolean. The checks reject configuration warnings even when the tool exits successfully. Configuration diagnostics can include rejected values, so the checks suppress them. Normal source errors remain visible after validation.
 
 GitHub Actions runs the same setup and check commands on pull requests and pushes to `main`. It also checks for tracked changes. The workflow has read-only contents access, persists no checkout credentials and needs no repository secrets.
 

@@ -20,7 +20,17 @@ def main() -> int:
         if files:
             results = [
                 subprocess.run(
-                    [sys.executable, "-m", "mypy", "--", *batch], check=False
+                    [
+                        sys.executable,
+                        "-m",
+                        "mypy",
+                        "--config-file",
+                        "pyproject.toml",
+                        "--strict",
+                        "--",
+                        *batch,
+                    ],
+                    check=False,
                 ).returncode
                 for batch in batches
                 if batch
