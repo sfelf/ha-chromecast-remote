@@ -13,6 +13,7 @@ import pytest
 import tomli_w
 
 from scripts import check_config
+from scripts.run_tests import PYTEST
 
 ROOT = Path(__file__).resolve().parents[1]
 REAL_PATH = os.environ["PATH"]
@@ -218,9 +219,10 @@ def test_invalid_ruff_configuration(checkout: Path, target: str) -> None:
     ("table", "setting"),
     [
         ("pytest.ini_options", {"addopts": "--synthetic-label"}),
+        ("pytest.ini_options", {"faulthandler_timeout": "synthetic-label"}),
         ("coverage.run", {"concurrency": "synthetic-label"}),
     ],
-    ids=["pytest", "coverage"],
+    ids=["pytest", "timeout", "coverage"],
 )
 def test_invalid_test_configuration(
     checkout: Path, target: str, table: str, setting: dict[str, Any]
@@ -248,6 +250,7 @@ def test_invalid_test_configuration(
             False,
         ),
         ("pytest.ini_options", {"truncation_limit_lines": "20"}, True),
+        ("pytest.ini_options", {"faulthandler_timeout": "3.5"}, True),
         ("pytest.ini_options", {"addopts": "--cov=app"}, True),
         ("coverage.run", {"concurrency": ["synthetic-label"]}, False),
         ("coverage.run", {"unknown_setting": "synthetic-label"}, False),
@@ -347,6 +350,86 @@ def test_broken_test_code_is_reported(
     assert expected in output
     assert b"TESTS_INCOMPLETE" in output
     assert b"CONFIG_INVALID" not in output
+
+
+@pytest.mark.parametrize("target", ["test", "coverage", "check"])
+def test_one_time_hook_failure(measured: Path, target: str) -> None:
+    with (measured / "tests/conftest.py").open("a") as conftest:
+        conftest.write(
+            """
+
+def pytest_collection_modifyitems() -> None:
+    from pathlib import Path
+
+    calls = Path("calls")
+    previous = calls.read_text() if calls.exists() else ""
+    calls.write_text(previous + "x")
+    if not previous:
+        raise RuntimeError("one time failure")
+"""
+        )
+    status, output = make(measured, target, **REUSE)
+    assert status != 0
+    assert b"TESTS_INCOMPLETE" in output
+    assert b"RuntimeError: one time failure" in output
+    assert b"CONFIG_INVALID" not in output
+    assert (measured / "calls").read_text() == "x"
+
+
+def test_hook_diagnostic_excludes_runtime_values(measured: Path) -> None:
+    with (measured / "tests/conftest.py").open("a") as conftest:
+        conftest.write(f'\n\n{HOOK}raise RuntimeError(os.environ["INVENTED_VALUE"])\n')
+    status, output = make(
+        measured, "coverage", **REUSE, INVENTED_VALUE="synthetic-label\nsecond line"
+    )
+    if b"synthetic-label" in output:
+        pytest.fail("Hook diagnostic exposed runtime data", pytrace=False)
+    assert status != 0
+    assert b"tests/conftest.py:" in output
+    assert b"RuntimeError" in output
+    assert b"TESTS_INCOMPLETE" in output
+
+
+def test_nested_pytest_ignores_other_configuration(checkout: Path) -> None:
+    name = "tests/test_privacy_policy.py"
+    shutil.copyfile(ROOT / name, checkout / name)
+    (checkout / "pytest.ini").write_text("[pytest]\naddopts = --synthetic-label\n")
+    result = subprocess.run(
+        [
+            *PYTEST,
+            "--no-cov",
+            "-q",
+            f"{name}::test_hook_index_is_untouched",
+        ],
+        cwd=checkout,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0
+
+
+@pytest.mark.parametrize("target", ["test", "coverage", "check"])
+@pytest.mark.parametrize(
+    "selection", ["--cov=synthetic_missing", "--cov=app --cov synthetic_missing"]
+)
+def test_missing_coverage_selection(
+    measured: Path, target: str, selection: str
+) -> None:
+    configure(measured, "pytest.ini_options", addopts=selection)
+    status, output = make(measured, target, **REUSE)
+    if b"synthetic_missing" in output:
+        pytest.fail("Coverage exposed a module name", pytrace=False)
+    assert status != 0
+    assert b"CONFIG_INVALID" in output
+    assert b"Application coverage:" not in output
+
+
+@pytest.mark.parametrize("target", ["coverage", "check"])
+def test_explicit_coverage_selection(measured: Path, target: str) -> None:
+    configure(measured, "pytest.ini_options", addopts="--cov=app")
+    status, output = make(measured, target, **REUSE)
+    assert status == 0
+    assert b"Application coverage: 1/1" in output
 
 
 def test_other_pytest_configuration_is_ignored(measured: Path) -> None:

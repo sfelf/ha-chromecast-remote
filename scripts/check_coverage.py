@@ -2,6 +2,7 @@
 
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tomllib
@@ -10,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 import pytest
 
+from scripts.check_config import settings
 from scripts.inventory import inventory
 from scripts.run_tests import run_tests
 
@@ -87,6 +89,20 @@ def evaluate(report: Path, files: set[str], critical: set[str]) -> bool:
     return not (below_target or missed_critical)
 
 
+def coverage_options() -> list[str]:
+    """A bare --cov would cancel every explicit package supplied in addopts."""
+    table = settings().get("pytest", {})
+    value = table.get("ini_options", table).get("addopts", [])
+    args = shlex.split(value) if isinstance(value, str) else list(value)
+    args.extend(shlex.split(os.environ.get("PYTEST_ADDOPTS", "")))
+    for arg in reversed(args):
+        if arg == "--cov-reset":
+            break
+        if arg == "--cov" or arg.startswith("--cov="):
+            return []
+    return ["--cov"]
+
+
 def verify() -> bool:
     files, critical = sources(Path.cwd())
     options = ["-q"]
@@ -94,7 +110,7 @@ def verify() -> bool:
         # Keep both raw data and the report unique to this run.
         env = dict(os.environ, COVERAGE_FILE=str(Path(directory) / ".coverage"))
         if files:
-            options.extend(["--cov", "--cov-branch", "--cov-report="])
+            options.extend([*coverage_options(), "--cov-branch", "--cov-report="])
             options.extend(["-p", "scripts.check_coverage"])
         if run_tests(*options, env=env):
             return False

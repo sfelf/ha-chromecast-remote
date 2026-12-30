@@ -101,16 +101,40 @@ def test_incomplete_evidence(tmp_path: Path) -> None:
         evaluate(report, {"app.py"}, set())
 
 
+@pytest.mark.parametrize(
+    ("addopts", "env_options", "expected"),
+    [
+        ("--cov-config=custom.toml", "", ["--cov"]),
+        ("--cov app", "", []),
+        (["--cov=app"], "--cov-reset", ["--cov"]),
+        ("--cov-reset", "--cov=other", []),
+        ("", "--cov=other", []),
+    ],
+)
+def test_coverage_options(
+    monkeypatch: pytest.MonkeyPatch,
+    addopts: str | list[str],
+    env_options: str,
+    expected: list[str],
+) -> None:
+    monkeypatch.setenv("PYTEST_ADDOPTS", env_options)
+    with patch.object(
+        check_coverage, "settings", return_value={"pytest": {"addopts": addopts}}
+    ):
+        assert check_coverage.coverage_options() == expected
+
+
 def test_interruption_and_retry(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(check_coverage, "sources", lambda root: ({"app.py"}, set()))
+    (tmp_path / "pyproject.toml").write_text("[tool.pytest.ini_options]\n")
     write_report(tmp_path / "coverage.json", 1, 1)
     with patch("scripts.check_coverage.subprocess.run") as run:
         run.return_value = subprocess.CompletedProcess([], -15, b"", b"")
         assert check_coverage.main() == 1
-        assert run.call_count == 2  # The second run looks for a fault in the tests.
+        run.assert_called_once()
         run.return_value.returncode = 0
         assert check_coverage.main() == 1  # No fresh report.
 
@@ -127,4 +151,7 @@ def test_interruption_and_retry(
 
         run.side_effect = complete
         assert check_coverage.main() == 0
-        assert list(tmp_path.iterdir()) == [tmp_path / "coverage.json"]
+        assert {p.name for p in tmp_path.iterdir()} == {
+            "coverage.json",
+            "pyproject.toml",
+        }

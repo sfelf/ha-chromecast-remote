@@ -2,13 +2,13 @@ import gzip
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
 from scripts import check_privacy
+from scripts.run_tests import PYTEST
 
 
 @pytest.fixture
@@ -92,9 +92,8 @@ def test_hook_index_is_untouched(repo: Path) -> None:
     root = Path(__file__).resolve().parents[1]
     subprocess.run(
         [
-            sys.executable,
-            "-m",
-            "pytest",
+            *PYTEST,
+            "--no-cov",
             "-q",
             "tests/test_privacy_policy.py::test_forced_ignored_file",
         ],

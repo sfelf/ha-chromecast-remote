@@ -1,5 +1,6 @@
 """Validate tool settings privately before allowing source diagnostics."""
 
+import math
 import subprocess
 import sys
 import tomllib
@@ -26,6 +27,11 @@ def pytest_configure(config: pytest.Config) -> None:
         # pytest converts these limits only when an assertion fails.
         if name.startswith("truncation_limit_"):
             int(value)
+
+    # The fault handler converts its timeout on the first test, past collection.
+    timeout = float(config.getini("faulthandler_timeout") or 0)
+    if not math.isfinite(timeout) or timeout < 0:
+        raise ValueError("Invalid test timeout")
 
     # Use pytest-cov's parsed option, including values supplied through addopts.
     run = coverage.Coverage(
