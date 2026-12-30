@@ -47,6 +47,30 @@ def test_critical_isolation_preserves_other_tables() -> None:
     }
 
 
+def without_measurement(config: str) -> str:
+    """Drop coverage choices that name packages a disposable checkout lacks."""
+    project = tomllib.loads(config)
+    project["tool"].pop("coverage", None)
+    table = project["tool"].get("pytest", {})
+    table.get("ini_options", table).pop("addopts", None)
+    return tomli_w.dumps(project)
+
+
+def test_measurement_isolation() -> None:
+    config = """[tool.coverage.run]
+source = ["custom_components"]
+[tool.pytest.ini_options]
+addopts = "--cov=custom_components"
+testpaths = ["tests"]
+[tool.mypy]
+strict = true
+"""
+    assert tomllib.loads(without_measurement(config))["tool"] == {
+        "pytest": {"ini_options": {"testpaths": ["tests"]}},
+        "mypy": {"strict": True},
+    }
+
+
 @pytest.fixture(scope="session")
 def clean_scanner(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Stand in for Gitleaks in tests of other checks, which would repeat its scans."""
@@ -267,6 +291,7 @@ def test_invalid_test_configuration(
         ("coverage.run", {"branch": True, "source": ["custom_components"]}, True),
         ("coverage.report", {"exclude_also": ["if TYPE_CHECKING:"]}, True),
         ("ruff", {"line-length": 88}, True),
+        ("mypy", {"files": ["scripts"]}, True),
     ],
 )
 def test_configuration_policy(
@@ -284,6 +309,8 @@ def test_configuration_policy(
 @pytest.fixture
 def measured(checkout: Path) -> Path:
     """Activate pytest-cov and give it one fully covered module."""
+    config = checkout / "pyproject.toml"
+    config.write_text(without_measurement(config.read_text()))
     (checkout / "app.py").write_text("value = 1\n")
     (checkout / "tests/test_app.py").write_text(
         "import app\n\n\ndef test_value() -> None:\n    assert app.value == 1\n"
@@ -350,6 +377,43 @@ def test_broken_test_code_is_reported(
     assert expected in output
     assert b"TESTS_INCOMPLETE" in output
     assert b"CONFIG_INVALID" not in output
+
+
+LATE = "def pytest_terminal_summary() -> None:\n    "
+START = "def pytest_sessionstart() -> None:\n    "
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ('import json\n\njson.loads("synthetic-label")\n', b"JSONDecodeError"),
+        ('raise SystemExit("invented stop")\n', b"SystemExit: invented stop"),
+        (f'{START}pytest.exit("invented stop")\n', b"Exit: invented stop"),
+        (f'{LATE}raise RuntimeError("invented")\n', b"RuntimeError: invented"),
+    ],
+    ids=["library", "exit", "pytest-exit", "late-hook"],
+)
+def test_setup_stop_is_located(checkout: Path, source: str, expected: bytes) -> None:
+    with (checkout / "tests/conftest.py").open("a") as conftest:
+        conftest.write(f"\n\n{source}")
+    status, output = make(checkout, "test", **REUSE)
+    if b"synthetic-label" in output:
+        pytest.fail("Test setup exposed runtime data", pytrace=False)
+    assert status != 0
+    assert b"tests/conftest.py:" in output
+    assert expected in output
+    assert b"TESTS_INCOMPLETE" in output
+
+
+@pytest.mark.parametrize("stop", ["os._exit(0)", 'pytest.exit("stop", returncode=0)'])
+def test_early_success_is_incomplete(checkout: Path, stop: str) -> None:
+    # Run after the smoke test, so only the missing end of the session can fail.
+    (checkout / "tests/test_last.py").write_text(
+        f"import os\n\nimport pytest\n\n\ndef test_stop() -> None:\n    {stop}\n"
+    )
+    status, output = make(checkout, "test", **REUSE)
+    assert status != 0
+    assert b"TESTS_INCOMPLETE" in output
 
 
 @pytest.mark.parametrize("target", ["test", "coverage", "check"])
@@ -490,6 +554,17 @@ def test_typecheck_accepts_adjacent_stub(checkout: Path) -> None:
     assert b"app.pyi" in output
 
 
+def test_typecheck_accepts_integration_layout(checkout: Path) -> None:
+    package = checkout / "custom_components" / "example"
+    package.mkdir(parents=True)
+    (package / "__init__.py").touch()
+    (package / "core.py").write_text("value = 1\n")
+    (checkout / "tests/test_core.py").write_text(
+        "from custom_components.example import core\n\nassert core.value\n"
+    )
+    assert make(checkout, "typecheck", **REUSE)[0] == 0
+
+
 def test_typecheck_uses_git_inventory(checkout: Path) -> None:
     generated = checkout / "build" / "generated.py"
     generated.parent.mkdir()
@@ -504,11 +579,8 @@ def test_typecheck_uses_git_inventory(checkout: Path) -> None:
     assert b"generated.py" in output
 
 
-def test_coverage_uses_git_inventory(checkout: Path) -> None:
-    (checkout / "app.py").write_text("value = 1\n")
-    (checkout / "tests/test_app.py").write_text(
-        "import app\n\ndef test_value() -> None:\n    assert app.value == 1\n"
-    )
+def test_coverage_uses_git_inventory(measured: Path) -> None:
+    checkout = measured
     generated = checkout / "build" / "generated.py"
     generated.parent.mkdir()
     generated.write_text("ignored = 2\n")

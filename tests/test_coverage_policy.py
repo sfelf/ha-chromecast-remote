@@ -147,6 +147,7 @@ def test_interruption_and_retry(
             else:
                 selected = Path(env["COVERAGE_FILE"]).with_name("selected")
                 selected.write_text("selected.toml")
+                Path(env["TEST_DIAGNOSTIC"]).with_name("finished").touch()
             return subprocess.CompletedProcess(command, 0, b"", b"")
 
         run.side_effect = complete

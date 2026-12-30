@@ -29,6 +29,8 @@ extend-select = ["I"]
 [tool.mypy]
 python_version = "3.14"
 strict = true
+# custom_components has no __init__.py, so name modules from the repository root.
+explicit_package_bases = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

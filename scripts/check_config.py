@@ -1,6 +1,7 @@
 """Validate tool settings privately before allowing source diagnostics."""
 
 import math
+import os
 import subprocess
 import sys
 import tomllib
@@ -65,7 +66,13 @@ def valid() -> bool:
             "scripts/check_config.py",
         )
         and accepts(
-            "-m", "mypy", "--config-file", "pyproject.toml", "--strict", "-c", "pass"
+            # An empty file replaces any configured inputs, which -c would conflict with.
+            "-m",
+            "mypy",
+            "--config-file",
+            "pyproject.toml",
+            "--strict",
+            os.devnull,
         )
         # Collect a file without tests, so errors in real tests stay visible later.
         # The hook above starts coverage. pytest-cov would warn that nothing was measured.

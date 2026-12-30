@@ -4,9 +4,11 @@ import os
 import signal
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from traceback import walk_tb
 
 import pytest
 
@@ -18,47 +20,85 @@ FINISHED = (
     pytest.ExitCode.INTERRUPTED,
     pytest.ExitCode.NO_TESTS_COLLECTED,
 )
+ROOT = Path.cwd()
+collecting = interrupted = False
 
 
 def record_test_error(error: BaseException) -> None:
-    """Keep only a diagnostic originating in the project's own test code."""
-    frame = error.__traceback__
-    if frame is None:
-        return
-    while frame.tb_next:
-        frame = frame.tb_next
-    name = Path(frame.tb_frame.f_code.co_filename)
-    line = frame.tb_lineno
+    """Keep only a diagnostic that passed through the project's own test code."""
+    output = Path(os.environ["TEST_DIAGNOSTIC"])
+    # Code called by a test hook can raise the error, so find the closest test frame.
+    places = [
+        (Path(frame.f_code.co_filename), line, frame.f_code.co_consts)
+        for frame, line in walk_tb(error.__traceback__)
+    ]
     if isinstance(error, SyntaxError) and error.filename:
-        name = Path(error.filename)
-        line = error.lineno or line
-    if not name.is_relative_to(Path.cwd() / "tests"):
+        places.append((Path(error.filename), error.lineno or 0, ()))
+    places = [place for place in places if place[0].is_relative_to(ROOT / "tests")]
+    if not places or output.exists():
         return
-    location = name.relative_to(Path.cwd())
-    diagnostic = f"{location}:{line}: {type(error).__name__}"
+    name, line, literals = places[-1]
+    diagnostic = f"{name.relative_to(ROOT)}:{line}: {type(error).__name__}"
     # Exception text can contain runtime settings or paths. Keep only a printable
     # message already present as a literal in this test function or module.
     if len(error.args) == 1:
         message = error.args[0]
-        if (
-            type(message) is str
-            and message.isprintable()
-            and message in frame.tb_frame.f_code.co_consts
-        ):
+        if type(message) is str and message.isprintable() and message in literals:
             diagnostic += ": " + (
                 repr(message) if isinstance(error, KeyError) else message
             )
-    Path(os.environ["TEST_DIAGNOSTIC"]).write_text(diagnostic)
+    output.write_text(diagnostic)
+
+
+@contextmanager
+def recording() -> Iterator[None]:
+    try:
+        yield
+    except SystemExit as error:
+        record_test_error(error)
+        raise
+    except Exception as error:
+        # pytest wraps the original error when a conftest import fails.
+        record_test_error(error.__cause__ or error)
+        raise
 
 
 @pytest.hookimpl(wrapper=True)
 def pytest_load_initial_conftests() -> Iterator[None]:
     """Conftest import failures occur before pytest_internalerror can run."""
-    try:
+    with recording():
         yield
-    except Exception as error:
-        record_test_error(error.__cause__ or error)
-        raise
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_sessionfinish() -> Iterator[None]:
+    """pytest handles an exit here itself, so it never reaches the main hook."""
+    with recording():
+        yield
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_cmdline_main() -> Generator[None, object, object]:
+    """Cover the last hooks, then confirm that the whole session ran."""
+    with recording():
+        status = yield
+    if not interrupted:
+        Path(os.environ["TEST_DIAGNOSTIC"]).with_name("finished").touch()
+    return status
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection() -> None:
+    global collecting
+    collecting = True
+
+
+def pytest_keyboard_interrupt(excinfo: pytest.ExceptionInfo[BaseException]) -> None:
+    global interrupted
+    interrupted = True
+    # Once collection starts, pytest reports the exit in its normal output.
+    if not collecting:
+        record_test_error(excinfo.value)
 
 
 def pytest_internalerror(excinfo: pytest.ExceptionInfo[BaseException]) -> None:
@@ -79,6 +119,7 @@ def run_tests(*options: str, env: dict[str, str] | None = None) -> int:
             print(diagnostic.read_text())
             print("TESTS_INCOMPLETE")
             return 1
+        finished = diagnostic.with_name("finished").exists()
     if result.returncode < 0:
         reason = (
             "Aborted"
@@ -93,6 +134,10 @@ def run_tests(*options: str, env: dict[str, str] | None = None) -> int:
         print("CONFIG_INVALID")
         return 1
     sys.stdout.buffer.write(result.stdout)
+    # A test can end the process early with a successful status.
+    if result.returncode == pytest.ExitCode.OK and not finished:
+        print("\nTESTS_INCOMPLETE")
+        return 1
     return result.returncode
 
 
