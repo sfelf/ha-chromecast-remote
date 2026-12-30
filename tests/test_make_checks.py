@@ -124,7 +124,13 @@ def configure(root: Path, table: str, **values: Any) -> None:
 
 def make(root: Path, target: str, **extra: str) -> tuple[int, bytes]:
     env = dict(os.environ, UV_OFFLINE="1")
-    for key in ("VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT", "MAKEFLAGS", "COVERAGE_FILE"):
+    for key in (
+        "VIRTUAL_ENV",
+        "UV_PROJECT_ENVIRONMENT",
+        "MAKEFLAGS",
+        "COVERAGE_FILE",
+        "PYTEST_ADDOPTS",
+    ):
         env.pop(key, None)
     env.update(extra)
     run = subprocess.run(
@@ -393,8 +399,12 @@ START = "def pytest_sessionstart() -> None:\n    "
         (f'{LATE}raise RuntimeError("invented")\n', b"RuntimeError: invented"),
         ('pytest.importorskip("synthetic-label")\n', b"Skipped"),
         (f'{LATE}pytest.fail("invented stop")\n', b"Failed: invented stop"),
+        (
+            f'{LATE}raise RuntimeError("invented") from KeyError("synthetic-label")\n',
+            b"RuntimeError: invented",
+        ),
     ],
-    ids=["library", "exit", "pytest-exit", "late-hook", "skip", "late-fail"],
+    ids=["library", "exit", "pytest-exit", "late-hook", "skip", "late-fail", "cause"],
 )
 def test_setup_stop_is_located(checkout: Path, source: str, expected: bytes) -> None:
     with (checkout / "tests/conftest.py").open("a") as conftest:
@@ -408,14 +418,38 @@ def test_setup_stop_is_located(checkout: Path, source: str, expected: bytes) -> 
     assert b"TESTS_INCOMPLETE" in output
 
 
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ('pytest_plugins = ["synthetic_label"]\n', b"ModuleNotFoundError"),
+        ("def pytest_synthetic_label() -> None:\n    pass\n", b"PluginValidationError"),
+        (
+            '@pytest.fixture(scope="synthetic_label")\ndef x() -> None:\n    pass\n',
+            b"Failed",
+        ),
+    ],
+    ids=["plugin", "hook", "fixture"],
+)
+def test_rejected_setup_is_reported(
+    checkout: Path, source: str, expected: bytes
+) -> None:
+    with (checkout / "tests/conftest.py").open("a") as conftest:
+        conftest.write(f"\n\n{source}")
+    status, output = make(checkout, "test", **REUSE)
+    if b"synthetic_label" in output:
+        pytest.fail("Test setup exposed runtime data", pytrace=False)
+    assert status != 0
+    assert b"tests/: " + expected + b"\nTESTS_INCOMPLETE" in output
+
+
 @pytest.mark.parametrize("code", [0, 3, 7])
 @pytest.mark.parametrize("stop", ["os._exit({})", 'pytest.exit("stop", returncode={})'])
-def test_early_exit_is_incomplete(checkout: Path, stop: str, code: int) -> None:
+def test_early_exit_is_incomplete(measured: Path, stop: str, code: int) -> None:
     # Run after the smoke test, so only the missing end of the session can fail.
-    (checkout / "tests/test_last.py").write_text(
+    (measured / "tests/test_last.py").write_text(
         f"import os\n\nimport pytest\n\n\ndef test_stop() -> None:\n    {stop.format(code)}\n"
     )
-    status, output = make(checkout, "test", **REUSE)
+    status, output = make(measured, "test", **REUSE)
     assert status != 0
     assert b"tests/test_environment.py ." in output
     assert b"TESTS_INCOMPLETE" in output
@@ -423,13 +457,13 @@ def test_early_exit_is_incomplete(checkout: Path, stop: str, code: int) -> None:
 
 
 @pytest.mark.parametrize("passes", [True, False])
-def test_timeout_names_slow_test(checkout: Path, passes: bool) -> None:
-    configure(checkout, "pytest.ini_options", faulthandler_timeout="0.2")
-    (checkout / "tests/test_slow.py").write_text(
+def test_timeout_names_slow_test(measured: Path, passes: bool) -> None:
+    configure(measured, "pytest.ini_options", faulthandler_timeout="0.2")
+    (measured / "tests/test_slow.py").write_text(
         "import time\n\n\ndef test_slow() -> None:\n    time.sleep(0.5)\n"
         f"    assert {passes}\n"
     )
-    status, output = make(checkout, "test", **REUSE)
+    status, output = make(measured, "test", **REUSE)
     assert (status == 0) is passes
     assert b"tests/test_slow.py:5: Timeout\n" in output
     assert b"most recent call first" not in output
@@ -446,13 +480,13 @@ def test_timeout_does_not_hide_other_diagnostics(
     assert capsys.readouterr() == ("CONFIG_INVALID\n", "")
 
 
-def test_warning_limit_shows_warnings(checkout: Path) -> None:
-    configure(checkout, "pytest.ini_options", max_warnings="0")
-    (checkout / "tests/test_warning.py").write_text(
+def test_warning_limit_shows_warnings(measured: Path) -> None:
+    configure(measured, "pytest.ini_options", max_warnings="0")
+    (measured / "tests/test_warning.py").write_text(
         "import warnings\n\n\ndef test_warning() -> None:\n"
         '    warnings.warn("invented warning", stacklevel=1)\n'
     )
-    status, output = make(checkout, "test", **REUSE)
+    status, output = make(measured, "test", **REUSE)
     assert status != 0
     assert b"UserWarning: invented warning" in output
     assert b"CONFIG_INVALID" not in output
@@ -536,6 +570,22 @@ def test_explicit_coverage_selection(measured: Path, target: str) -> None:
     status, output = make(measured, target, **REUSE)
     assert status == 0
     assert b"Application coverage: 1/1" in output
+
+
+def test_configured_limit_keeps_application_result(measured: Path) -> None:
+    configure(measured, "pytest.ini_options", addopts="--cov=app")
+    configure(measured, "coverage.report", fail_under=90)
+    (measured / "unused.py").write_text("value = 1\n")
+    status, output = make(measured, "coverage", **REUSE)
+    assert status != 0
+    assert b"Application coverage: 1/2" in output
+
+
+def test_inherited_options_are_dropped(
+    measured: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PYTEST_ADDOPTS", "--cov=synthetic_missing")
+    assert make(measured, "coverage", **REUSE)[0] == 0
 
 
 def test_other_pytest_configuration_is_ignored(measured: Path) -> None:

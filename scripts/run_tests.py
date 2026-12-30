@@ -35,22 +35,36 @@ TEST_FRAME = re.compile(
     + re.escape(f"{ROOT}/".encode("ascii", "backslashreplace"))
     + rb'(tests/[^\n]*)", line (\d+) in '
 )
-collecting = interrupted = False
+collecting = running = interrupted = False
 
 
-def record_test_error(error: BaseException) -> None:
-    """Keep only a diagnostic that passed through the project's own test code."""
-    output = Path(os.environ["TEST_DIAGNOSTIC"])
-    # Code called by a test hook can raise the error, so find the closest test frame.
+def frames_in_tests(error: BaseException) -> list[tuple[Path, int, tuple[object, ...]]]:
+    """List the places in the project's own test code that an error passed through."""
     places = [
         (Path(frame.f_code.co_filename), line, frame.f_code.co_consts)
         for frame, line in walk_tb(error.__traceback__)
     ]
     if isinstance(error, SyntaxError) and error.filename:
         places.append((Path(error.filename), error.lineno or 0, ()))
-    places = [place for place in places if place[0].is_relative_to(ROOT / "tests")]
-    if not places or output.exists():
+    return [place for place in places if place[0].is_relative_to(ROOT / "tests")]
+
+
+def record_test_error(error: BaseException) -> None:
+    """Keep only a diagnostic that comes from the project's own test code."""
+    output = Path(os.environ["TEST_DIAGNOSTIC"])
+    places = frames_in_tests(error)
+    # pytest wraps the original error when a conftest import fails.
+    while not places and error.__cause__:
+        error = error.__cause__
+        places = frames_in_tests(error)
+    if output.exists() or (running and not places):
         return
+    if not places:
+        # The settings already passed the same startup without the test code, so
+        # pytest rejected that code itself, such as an unknown hook or plugin.
+        output.write_text(f"tests/: {type(error).__name__}")
+        return
+    # Code called by a test hook can raise the error, so use the closest test frame.
     name, line, literals = places[-1]
     diagnostic = f"{name.relative_to(ROOT)}:{line}: {type(error).__name__}"
     # Exception text can contain runtime settings or paths. Keep only a printable
@@ -68,12 +82,13 @@ def record_test_error(error: BaseException) -> None:
 def recording() -> Iterator[None]:
     try:
         yield
-    except (SystemExit, pytest.fail.Exception, pytest.skip.Exception) as error:
+    except (
+        Exception,
+        SystemExit,
+        pytest.fail.Exception,
+        pytest.skip.Exception,
+    ) as error:
         record_test_error(error)
-        raise
-    except Exception as error:
-        # pytest wraps the original error when a conftest import fails.
-        record_test_error(error.__cause__ or error)
         raise
 
 
@@ -105,6 +120,12 @@ def pytest_cmdline_main() -> Generator[None, object, object]:
 def pytest_collection() -> None:
     global collecting
     collecting = True
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtestloop() -> None:
+    global running
+    running = True
 
 
 def pytest_keyboard_interrupt(excinfo: pytest.ExceptionInfo[BaseException]) -> None:

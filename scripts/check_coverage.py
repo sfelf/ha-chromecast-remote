@@ -126,6 +126,8 @@ def verify() -> bool:
                 "coverage",
                 "json",
                 "--quiet",
+                # The policy below decides, so a configured limit must not hide it.
+                "--fail-under=0",
                 f"--rcfile={(Path(directory) / 'selected').read_text()}",
                 "-o",
                 str(report),
