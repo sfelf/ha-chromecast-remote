@@ -49,7 +49,7 @@ def test_critical_isolation_preserves_other_tables() -> None:
 
 
 def without_measurement(config: str) -> str:
-    """Drop coverage choices that name packages a disposable checkout lacks."""
+    """Drop coverage choices that name packages or files a disposable checkout lacks."""
     project = tomllib.loads(config)
     project["tool"].pop("coverage", None)
     table = project["tool"].get("pytest", {})
@@ -91,6 +91,7 @@ def checkout(
     tmp_path: Path, clean_scanner: Path, monkeypatch: pytest.MonkeyPatch
 ) -> Path:
     monkeypatch.setenv("PATH", f"{clean_scanner}{os.pathsep}{REAL_PATH}")
+    monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
     for name in (
         ".gitignore",
         ".python-version",
@@ -99,13 +100,18 @@ def checkout(
     ):
         shutil.copyfile(ROOT / name, tmp_path / name)
     config = (ROOT / "pyproject.toml").read_text()
-    (tmp_path / "pyproject.toml").write_text(without_critical(config))
+    config = without_measurement(without_critical(config))
+    (tmp_path / "pyproject.toml").write_text(config)
     for directory in ("scripts", "tests"):
         (tmp_path / directory).mkdir()
     for source in (ROOT / "scripts").glob("*.py"):
         shutil.copyfile(source, tmp_path / "scripts" / source.name)
-    for name in ("conftest.py", "test_environment.py"):
-        shutil.copyfile(ROOT / "tests" / name, tmp_path / "tests" / name)
+    # The project's conftest.py can import helpers or modules this copy lacks.
+    for name, copy in (
+        ("guards.py", "conftest.py"),
+        ("test_environment.py", "test_environment.py"),
+    ):
+        shutil.copyfile(ROOT / "tests" / name, tmp_path / "tests" / copy)
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
     return tmp_path
@@ -316,8 +322,6 @@ def test_configuration_policy(
 @pytest.fixture
 def measured(checkout: Path) -> Path:
     """Activate pytest-cov and give it one fully covered module."""
-    config = checkout / "pyproject.toml"
-    config.write_text(without_measurement(config.read_text()))
     (checkout / "app.py").write_text("value = 1\n")
     (checkout / "tests/test_app.py").write_text(
         "import app\n\n\ndef test_value() -> None:\n    assert app.value == 1\n"

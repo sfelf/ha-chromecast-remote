@@ -21,7 +21,7 @@ Development starts at `0.1.0-dev0`. The lock may normalize the spelling to `0.1.
 
 ## Local commands
 
-Every Make target requires the pinned uv and runs the privacy scan before project discovery. After a clean scan, standalone checks and `make format` use the same locked environment and configuration checks as `make check`. Run `make setup` first. Tests use the locked development dependency `tomli-w` to write disposable copies of the project settings with only the critical module list cleared. Copies that measure their own module also drop the project's coverage settings and pytest `addopts`. In all disposable copies, a stand-in replaces Gitleaks unless the test is about scanning. The privacy tests, `make setup` and `make check` always run the real scanner.
+Every Make target requires the pinned uv and runs the privacy scan before project discovery. After a clean scan, standalone checks and `make format` use the same locked environment and configuration checks as `make check`. Run `make setup` first. Tests use the locked development dependency `tomli-w` to write disposable copies of the project settings without the critical module list, coverage settings and pytest `addopts`. They use `tests/guards.py` in place of `tests/conftest.py`, so keep project imports and fixtures out of that module. In all disposable copies, a stand-in replaces Gitleaks unless the test is about scanning. The privacy tests, `make setup` and `make check` always run the real scanner.
 
 - `make format` applies Ruff formatting. Run it only when you intend to edit files.
 - `make format-check` checks formatting without edits.
