@@ -48,27 +48,25 @@ def test_critical_isolation_preserves_other_tables() -> None:
     }
 
 
-def without_measurement(config: str) -> str:
-    """Drop coverage choices that name packages or files a disposable checkout lacks."""
+def without_test_settings(config: str) -> str:
+    """Drop settings that name code, files or fixtures a disposable checkout lacks."""
     project = tomllib.loads(config)
-    project["tool"].pop("coverage", None)
-    table = project["tool"].get("pytest", {})
-    table.get("ini_options", table).pop("addopts", None)
+    for tool in ("coverage", "pytest"):
+        project["tool"].pop(tool, None)
     return tomli_w.dumps(project)
 
 
-def test_measurement_isolation() -> None:
-    config = """[tool.coverage.run]
+@pytest.mark.parametrize("table", ["pytest", "pytest.ini_options"])
+def test_settings_isolation(table: str) -> None:
+    config = f"""[tool.coverage.run]
 source = ["custom_components"]
-[tool.pytest.ini_options]
-addopts = "--cov=custom_components"
-testpaths = ["tests"]
+[tool.{table}]
+usefixtures = ["project_fixture"]
 [tool.mypy]
 strict = true
 """
-    assert tomllib.loads(without_measurement(config))["tool"] == {
-        "pytest": {"ini_options": {"testpaths": ["tests"]}},
-        "mypy": {"strict": True},
+    assert tomllib.loads(without_test_settings(config))["tool"] == {
+        "mypy": {"strict": True}
     }
 
 
@@ -100,7 +98,7 @@ def checkout(
     ):
         shutil.copyfile(ROOT / name, tmp_path / name)
     config = (ROOT / "pyproject.toml").read_text()
-    config = without_measurement(without_critical(config))
+    config = without_test_settings(without_critical(config))
     (tmp_path / "pyproject.toml").write_text(config)
     for directory in ("scripts", "tests"):
         (tmp_path / directory).mkdir()
@@ -532,6 +530,23 @@ def test_hook_diagnostic_excludes_runtime_values(measured: Path) -> None:
     assert b"tests/conftest.py:" in output
     assert b"RuntimeError" in output
     assert b"TESTS_INCOMPLETE" in output
+
+
+def test_pytest_command_loads_guards(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Unlike python -m pytest, the command does not add the root to the path."""
+    monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
+    result = subprocess.run(
+        [
+            Path(sys.executable).with_name("pytest"),
+            *PYTEST[3:],
+            "--no-cov",
+            "tests/test_environment.py",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0
 
 
 def test_nested_pytest_ignores_other_configuration(checkout: Path) -> None:
