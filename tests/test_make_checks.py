@@ -49,11 +49,10 @@ def test_critical_isolation_preserves_other_tables() -> None:
 
 
 def without_project_rules(config: str) -> str:
-    """Drop test settings and lint rules that disposable samples cannot satisfy."""
+    """Drop settings that disposable checkouts lack files for or cannot satisfy."""
     project = tomllib.loads(config)
-    for tool in ("coverage", "pytest"):
+    for tool in ("coverage", "pytest", "ruff"):
         project["tool"].pop(tool, None)
-    project["tool"].get("ruff", {}).pop("lint", None)
     return tomli_w.dumps(project)
 
 
@@ -64,14 +63,13 @@ source = ["custom_components"]
 [tool.{table}]
 usefixtures = ["project_fixture"]
 [tool.ruff]
-line-length = 88
+extend = "ruff-base.toml"
 [tool.ruff.lint]
 extend-select = ["D"]
 [tool.mypy]
 strict = true
 """
     assert tomllib.loads(without_project_rules(config))["tool"] == {
-        "ruff": {"line-length": 88},
         "mypy": {"strict": True},
     }
 
@@ -116,6 +114,22 @@ def checkout(
         ("test_environment.py", "test_environment.py"),
     ):
         shutil.copyfile(ROOT / "tests" / name, tmp_path / "tests" / copy)
+    # The project's own format style is gone, so give the copies the default one.
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "ruff",
+            "--config",
+            "pyproject.toml",
+            "format",
+            "-q",
+            "--no-cache",
+            ".",
+        ],
+        cwd=tmp_path,
+        check=True,
+    )
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
     return tmp_path
@@ -601,18 +615,19 @@ def test_explicit_coverage_selection(measured: Path, target: str) -> None:
 
 @pytest.mark.parametrize("critical", [True, False])
 @pytest.mark.parametrize(
-    ("condition", "patterns"),
+    ("condition", "report"),
     [
-        ("value == 2:  # pragma: no cover", []),
-        ("value == 1:  # pragma: no branch", []),
-        ("value == 1:", ["if value"]),
+        ("value == 2:  # pragma: no cover", {}),
+        ("value == 1:  # pragma: no branch", {}),
+        ("value == 1:", {"partial_also": ["if value"]}),
+        ("value == 1:", {"partial_branches_always": ["if value"]}),
     ],
-    ids=["cover", "branch", "configured"],
+    ids=["cover", "branch", "configured", "always"],
 )
 def test_critical_module_rejects_exclusions(
-    measured: Path, critical: bool, condition: str, patterns: list[str]
+    measured: Path, critical: bool, condition: str, report: dict[str, list[str]]
 ) -> None:
-    configure(measured, "coverage.report", partial_also=patterns)
+    configure(measured, "coverage.report", **report)
     configure(measured, "pytest.ini_options", addopts="--cov-config=pyproject.toml")
     source = "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    import os\n\nvalue = 1\n"
     (measured / "app.py").write_text(source)

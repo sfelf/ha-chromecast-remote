@@ -56,11 +56,21 @@ def counts(
 
 def partial_branches(config: str) -> list[str]:
     """List the patterns, such as a pragma, that stop coverage reporting a branch."""
+    always = "report:partial_branches_always"
     report = coverage.Coverage(config_file=config, data_file=None)
-    patterns = report.get_option("report:partial_branches")
-    if not isinstance(patterns, list):
+    default = coverage.Coverage(config_file=False, data_file=None).get_option(always)
+    patterns, constant = (
+        report.get_option("report:partial_branches"),
+        report.get_option(always),
+    )
+    if not (
+        isinstance(patterns, list)
+        and isinstance(constant, list)
+        and isinstance(default, list)
+    ):
         raise TypeError("Invalid branch patterns")
-    return patterns
+    # The defaults cover only constant conditions, which have no second branch.
+    return patterns + [pattern for pattern in constant if pattern not in default]
 
 
 def hides_code(path: Path, excluded: list[int], partial: Sequence[str] = ()) -> bool:
