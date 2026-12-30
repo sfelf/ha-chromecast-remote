@@ -8,12 +8,13 @@ import sys
 import tomllib
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 import tomli_w
 
 from scripts import check_config
-from scripts.run_tests import PYTEST
+from scripts.run_tests import PYTEST, run_tests
 
 ROOT = Path(__file__).resolve().parents[1]
 REAL_PATH = os.environ["PATH"]
@@ -390,8 +391,10 @@ START = "def pytest_sessionstart() -> None:\n    "
         ('raise SystemExit("invented stop")\n', b"SystemExit: invented stop"),
         (f'{START}pytest.exit("invented stop")\n', b"Exit: invented stop"),
         (f'{LATE}raise RuntimeError("invented")\n', b"RuntimeError: invented"),
+        ('pytest.importorskip("synthetic-label")\n', b"Skipped"),
+        (f'{LATE}pytest.fail("invented stop")\n', b"Failed: invented stop"),
     ],
-    ids=["library", "exit", "pytest-exit", "late-hook"],
+    ids=["library", "exit", "pytest-exit", "late-hook", "skip", "late-fail"],
 )
 def test_setup_stop_is_located(checkout: Path, source: str, expected: bytes) -> None:
     with (checkout / "tests/conftest.py").open("a") as conftest:
@@ -405,15 +408,54 @@ def test_setup_stop_is_located(checkout: Path, source: str, expected: bytes) -> 
     assert b"TESTS_INCOMPLETE" in output
 
 
-@pytest.mark.parametrize("stop", ["os._exit(0)", 'pytest.exit("stop", returncode=0)'])
-def test_early_success_is_incomplete(checkout: Path, stop: str) -> None:
+@pytest.mark.parametrize("code", [0, 3, 7])
+@pytest.mark.parametrize("stop", ["os._exit({})", 'pytest.exit("stop", returncode={})'])
+def test_early_exit_is_incomplete(checkout: Path, stop: str, code: int) -> None:
     # Run after the smoke test, so only the missing end of the session can fail.
     (checkout / "tests/test_last.py").write_text(
-        f"import os\n\nimport pytest\n\n\ndef test_stop() -> None:\n    {stop}\n"
+        f"import os\n\nimport pytest\n\n\ndef test_stop() -> None:\n    {stop.format(code)}\n"
     )
     status, output = make(checkout, "test", **REUSE)
     assert status != 0
+    assert b"tests/test_environment.py ." in output
     assert b"TESTS_INCOMPLETE" in output
+    assert b"CONFIG_INVALID" not in output
+
+
+@pytest.mark.parametrize("passes", [True, False])
+def test_timeout_names_slow_test(checkout: Path, passes: bool) -> None:
+    configure(checkout, "pytest.ini_options", faulthandler_timeout="0.2")
+    (checkout / "tests/test_slow.py").write_text(
+        "import time\n\n\ndef test_slow() -> None:\n    time.sleep(0.5)\n"
+        f"    assert {passes}\n"
+    )
+    status, output = make(checkout, "test", **REUSE)
+    assert (status == 0) is passes
+    assert b"tests/test_slow.py:5: Timeout\n" in output
+    assert b"most recent call first" not in output
+    assert b"CONFIG_INVALID" not in output
+
+
+def test_timeout_does_not_hide_other_diagnostics(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    dump = b'Timeout (0:00:01.000000)!\nThread 0x1 (most recent call first):\n  File "x", line 1 in y\n'
+    result = subprocess.CompletedProcess([], 0, b"", dump + b"synthetic-label\n")
+    with patch("scripts.run_tests.subprocess.run", return_value=result):
+        assert run_tests() == 1
+    assert capsys.readouterr() == ("CONFIG_INVALID\n", "")
+
+
+def test_warning_limit_shows_warnings(checkout: Path) -> None:
+    configure(checkout, "pytest.ini_options", max_warnings="0")
+    (checkout / "tests/test_warning.py").write_text(
+        "import warnings\n\n\ndef test_warning() -> None:\n"
+        '    warnings.warn("invented warning", stacklevel=1)\n'
+    )
+    status, output = make(checkout, "test", **REUSE)
+    assert status != 0
+    assert b"UserWarning: invented warning" in output
+    assert b"CONFIG_INVALID" not in output
 
 
 @pytest.mark.parametrize("target", ["test", "coverage", "check"])

@@ -1,6 +1,7 @@
 """Report test failures without publishing tool configuration diagnostics."""
 
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -14,13 +15,26 @@ import pytest
 
 # Other pytest configuration files would take priority over the validated settings.
 PYTEST = (sys.executable, "-m", "pytest", "-c", "pyproject.toml")
-FINISHED = (
-    pytest.ExitCode.OK,
+# pytest explains these failures in its normal output.
+FAILED = (
     pytest.ExitCode.TESTS_FAILED,
     pytest.ExitCode.INTERRUPTED,
     pytest.ExitCode.NO_TESTS_COLLECTED,
+    pytest.ExitCode.MAX_WARNINGS_ERROR,
 )
 ROOT = Path.cwd()
+# With faulthandler_timeout set, pytest dumps the stack of a slow test and continues.
+TIMEOUT = re.compile(
+    rb"Timeout \([\d:.]+\)!\n"
+    rb"(?:\n|(?:Current thread|Thread) 0x[^\n]*\n|(?:  )?\.\.\.\n"
+    rb'|  (?:File "[^\n]*", line \S+ in [^\n]*|<[^\n]*>)\n)+'
+)
+# The dump escapes other characters in the same way.
+TEST_FRAME = re.compile(
+    rb'  File "'
+    + re.escape(f"{ROOT}/".encode("ascii", "backslashreplace"))
+    + rb'(tests/[^\n]*)", line (\d+) in '
+)
 collecting = interrupted = False
 
 
@@ -54,7 +68,7 @@ def record_test_error(error: BaseException) -> None:
 def recording() -> Iterator[None]:
     try:
         yield
-    except SystemExit as error:
+    except (SystemExit, pytest.fail.Exception, pytest.skip.Exception) as error:
         record_test_error(error)
         raise
     except Exception as error:
@@ -105,6 +119,15 @@ def pytest_internalerror(excinfo: pytest.ExceptionInfo[BaseException]) -> None:
     record_test_error(excinfo.value)
 
 
+def slow_tests(stderr: bytes) -> list[str]:
+    """Name the closest test code in each timeout dump, without the full stack."""
+    frames = [TEST_FRAME.search(dump) for dump in TIMEOUT.findall(stderr)]
+    return [
+        f"{frame[1].decode()}:{frame[2].decode()}: Timeout" if frame else "Timeout"
+        for frame in frames
+    ]
+
+
 def run_tests(*options: str, env: dict[str, str] | None = None) -> int:
     command = [*PYTEST, "-p", "scripts.run_tests", "tests", "--require-smoke", *options]
     # A retry can lose a one-time failure or echo a persistent settings error.
@@ -129,13 +152,16 @@ def run_tests(*options: str, env: dict[str, str] | None = None) -> int:
         print(f"Fatal Python error: {reason}")
         print("TESTS_INCOMPLETE")
         return 1
+    # A test can end the process early with any status, even a successful one.
+    expected = result.returncode in (pytest.ExitCode.OK, *FAILED)
     # Coverage can issue warnings at teardown even on exit zero.
-    if result.returncode not in FINISHED or result.stderr:
+    if TIMEOUT.sub(b"", result.stderr) or (finished and not expected):
         print("CONFIG_INVALID")
         return 1
     sys.stdout.buffer.write(result.stdout)
-    # A test can end the process early with a successful status.
-    if result.returncode == pytest.ExitCode.OK and not finished:
+    for slow in slow_tests(result.stderr):
+        print(slow)
+    if not finished and result.returncode not in FAILED:
         print("\nTESTS_INCOMPLETE")
         return 1
     return result.returncode
