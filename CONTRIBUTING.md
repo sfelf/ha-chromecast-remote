@@ -35,3 +35,7 @@ Never share credentials, pairing data, tokens, private addresses, local paths, i
 Reproduce problems in a disposable environment. Describe the steps, expected behavior and observed result using invented labels. Inspect generated files and metadata as carefully as source. If something sensitive appears during review, refer only to the location and category. Do not quote it.
 
 Do not post sensitive security reports in public issues. Use a private reporting channel if available. If a credential was exposed, revoke or rotate it promptly.
+
+## License
+
+By submitting a contribution, you agree to license it under `AGPL-3.0-or-later`, the same license as the project. See [LICENSE](LICENSE).
