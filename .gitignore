@@ -32,6 +32,7 @@ build/
 dist/
 .gradle/
 node_modules/
+.claude/worktrees/
 __pycache__/
 .venv/
 .pytest_cache/

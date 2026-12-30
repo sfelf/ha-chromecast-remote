@@ -6,9 +6,12 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
+from typing import Any
 
 import pytest
 import tomli_w
+
+from scripts import check_config
 
 
 def without_critical(config: str) -> str:
@@ -54,6 +57,17 @@ def checkout(tmp_path: Path) -> Path:
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
     return tmp_path
+
+
+def configure(root: Path, table: str, **values: Any) -> None:
+    """Change parsed settings, so the project's own values cannot collide."""
+    path = root / "pyproject.toml"
+    project = tomllib.loads(path.read_text())
+    target = project["tool"]
+    for key in table.split("."):
+        target = target.setdefault(key, {})
+    target.update(values)
+    path.write_text(tomli_w.dumps(project))
 
 
 def make(root: Path, target: str, **extra: str) -> tuple[int, bytes]:
@@ -134,18 +148,23 @@ REUSE = {"UV_PROJECT_ENVIRONMENT": sys.prefix, "UV_NO_SYNC": "1"}
 
 @pytest.mark.parametrize("target", ["check", "typecheck"])
 @pytest.mark.parametrize(
-    "setting",
+    "settings",
     [
-        'strict = "synthetic-label"',
-        "strict = false",
-        "",
-        'strict = true\nunknown_setting = "synthetic-label"',
+        {"strict": "synthetic-label"},
+        {"strict": False},
+        {},
+        {"strict": True, "unknown_setting": "synthetic-label"},
     ],
     ids=["invalid", "disabled", "missing", "warning"],
 )
-def test_invalid_mypy_configuration(checkout: Path, target: str, setting: str) -> None:
-    config = checkout / "pyproject.toml"
-    config.write_text(config.read_text().replace("strict = true", setting))
+def test_invalid_mypy_configuration(
+    checkout: Path, target: str, settings: dict[str, Any]
+) -> None:
+    path = checkout / "pyproject.toml"
+    project = tomllib.loads(path.read_text())
+    del project["tool"]["mypy"]["strict"]
+    path.write_text(tomli_w.dumps(project))
+    configure(checkout, "mypy", **settings)
     (checkout / "scripts/example.py").write_text(
         "def untyped(value):\n    return value\n"
     )
@@ -159,18 +178,82 @@ def test_invalid_mypy_configuration(checkout: Path, target: str, setting: str) -
 
 @pytest.mark.parametrize("target", ["check", "format", "format-check", "lint"])
 def test_invalid_ruff_configuration(checkout: Path, target: str) -> None:
-    config = checkout / "pyproject.toml"
-    config.write_text(
-        config.read_text().replace(
-            "[tool.ruff]", '[tool.ruff]\nline-length = "synthetic-label"'
-        )
-    )
+    configure(checkout, "ruff", **{"line-length": "synthetic-label"})
     status, output = make(checkout, target, **REUSE)
     if b"synthetic-label" in output:
         pytest.fail("Ruff exposed metadata", pytrace=False)
     assert status != 0
     assert b"PRIVACY_OK" in output
     assert b"CONFIG_INVALID" in output
+
+
+@pytest.mark.parametrize("target", ["check", "test", "coverage"])
+@pytest.mark.parametrize(
+    ("table", "setting"),
+    [
+        ("pytest.ini_options", {"addopts": "--synthetic-label"}),
+        ("coverage.run", {"concurrency": "synthetic-label"}),
+    ],
+    ids=["pytest", "coverage"],
+)
+def test_invalid_test_configuration(
+    checkout: Path, target: str, table: str, setting: dict[str, Any]
+) -> None:
+    configure(checkout, table, **setting)
+    (checkout / "app.py").write_text("value = 1\n")
+    status, output = make(checkout, target, **REUSE)
+    if b"synthetic-label" in output:
+        pytest.fail("A test tool exposed metadata", pytrace=False)
+    assert status != 0
+    assert b"PRIVACY_OK" in output
+    assert b"CONFIG_INVALID" in output
+
+
+@pytest.mark.parametrize(
+    ("table", "settings", "accepted"),
+    [
+        ("pytest.ini_options", {"minversion": "synthetic-label"}, False),
+        ("pytest.ini_options", {"xfail_strict": "synthetic-label"}, False),
+        ("pytest.ini_options", {"unknown_setting": "synthetic-label"}, False),
+        ("pytest.ini_options", {"filterwarnings": ["synthetic-label"]}, False),
+        ("coverage.run", {"concurrency": ["synthetic-label"]}, False),
+        ("coverage.run", {"unknown_setting": "synthetic-label"}, False),
+        (
+            "pytest.ini_options",
+            {
+                "addopts": "-ra --strict-markers",
+                "filterwarnings": ["error"],
+                "markers": ["slow: synthetic"],
+                "xfail_strict": True,
+            },
+            True,
+        ),
+        ("coverage.run", {"branch": True, "source": ["custom_components"]}, True),
+        ("coverage.report", {"exclude_also": ["if TYPE_CHECKING:"]}, True),
+        ("ruff", {"line-length": 88}, True),
+    ],
+)
+def test_configuration_policy(
+    checkout: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    table: str,
+    settings: dict[str, Any],
+    accepted: bool,
+) -> None:
+    configure(checkout, table, **settings)
+    monkeypatch.chdir(checkout)
+    assert check_config.valid() is accepted
+
+
+def test_nested_worktree_is_ignored(checkout: Path) -> None:
+    nested = checkout / ".claude" / "worktrees" / "example"
+    nested.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=nested, check=True)
+    source = nested / "example.py"
+    source.write_text("value=1\n")
+    status, _ = make(checkout, "format", **REUSE)
+    assert status == 0
+    assert source.read_text() == "value=1\n"
 
 
 def test_strict_type_error_is_reported(checkout: Path) -> None:

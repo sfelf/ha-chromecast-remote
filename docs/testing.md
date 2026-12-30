@@ -39,14 +39,14 @@ At least 90% of all statement and branch opportunities combined must execute. Co
 
 The scanner uses the pinned interpreter and standard library with project, config and environment file discovery disabled. Only setup may download the interpreter. No project virtual environment is required for scanning.
 
-Run `make privacy` before staging. It checks the current worktree, including tracked files (even force-added ignored files) and non-ignored untracked files. It excludes Git history and ignored local state. Stage deletions and remove unsupported links or special files before rerunning. Each eligible file goes to Gitleaks on standard input with full redaction and built-in rules. Gitleaks must report scanning every byte. It skips compressed and many binary formats, so those files fail as `SCAN_INCOMPLETE`. Standard input has no filename, so the built-in rules limited to PHP, Terraform, Kubernetes YAML and NuGet paths do not run. The repository rules cover PKCS #12 filenames instead. Repository-specific rules also check nested filenames, escapes and repeated percent encoding. This cannot detect every possible secret or encoding.
+Run `make privacy` before staging. It checks the current worktree, including tracked files (even force-added ignored files) and non-ignored untracked files. It excludes Git history and ignored local state. Stage deletions and remove unsupported links or special files before rerunning. Git reports another clone or worktree inside the checkout as one unreadable entry, which fails as `SCAN_INCOMPLETE`. Only `.claude/worktrees/` is ignored, so keep others outside the checkout. Each eligible file goes to Gitleaks on standard input with full redaction and built-in rules. Gitleaks must report scanning every byte. It skips compressed and many binary formats, so those files fail as `SCAN_INCOMPLETE`. Standard input has no filename, so the built-in rules limited to PHP, Terraform, Kubernetes YAML and NuGet paths do not run. The repository rules cover PKCS #12 filenames instead. Repository-specific rules also check nested filenames, escapes and repeated percent encoding. This cannot detect every possible secret or encoding.
 
 | Result | Action |
 | --- | --- |
 | `PRIVACY_OK` | Check the staged diff and metadata before pushing. |
 | `PROHIBITED_FILE` | Keep credentials, configuration, signing files, backups and captures outside the checkout. Review the file rules in `scripts/check_privacy.py`. |
 | `SECRET_DETECTED` | Inspect changes privately and remove the sensitive material. Revoke or rotate any exposed credential first. |
-| `SCAN_INCOMPLETE` | Check Git status, permissions, file types, compressed or binary content and the pinned scanner installation. Retry after correcting the cause. |
+| `SCAN_INCOMPLETE` | Check Git status, permissions, file types, nested clones or worktrees, compressed or binary content and the pinned scanner installation. Retry after correcting the cause. |
 
 Only the clean result succeeds. Never publish raw findings, filenames, paths or reports. Reproduce false positives with invented inputs and review narrow rule changes with regression tests.
 
@@ -56,7 +56,7 @@ Run `make check` after setup. It checks the pinned uv, privacy, the locked envir
 
 `SETUP_FAILED` or `ENVIRONMENT_INVALID` signals a version, setup or environment failure. Check tool versions, project metadata and the lockfile privately. Confirm access to public downloads during setup.
 
-`CONFIG_INVALID` stops verification before source checks. Inspect `[tool.mypy]` and `[tool.ruff]` in `pyproject.toml` privately. Strict mode requires `strict = true` as a TOML boolean. The checks reject configuration warnings even when the tool exits successfully. Configuration diagnostics can include rejected values, so the checks suppress them. Normal source errors remain visible after validation.
+`CONFIG_INVALID` stops verification before source checks. Inspect the mypy, Ruff, pytest and coverage settings in `pyproject.toml` privately. pytest options in `addopts` must come from pytest or an installed plugin, not `tests/conftest.py`. Strict mode requires `strict = true` as a TOML boolean. The checks reject configuration warnings even when the tool exits successfully. Configuration diagnostics can include rejected values, so the checks suppress them. Normal source errors remain visible after validation.
 
 GitHub Actions runs the same setup and check commands on pull requests and pushes to `main`. It also checks for tracked changes. The workflow has read-only contents access, persists no checkout credentials and needs no repository secrets.
 
