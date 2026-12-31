@@ -26,3 +26,9 @@ Use three simulated TVs. Rename one TV's entities, remove an optional connection
 | [Contributing](CONTRIBUTING.md) | Development workflow and privacy checks |
 
 This is an independent community project. It is not affiliated with or endorsed by Google or the Open Home Foundation. Please use synthetic examples in all public discussions.
+
+## License
+
+Copyright (C) 2026 HA Chromecast Remote contributors
+
+This project is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version (`AGPL-3.0-or-later`). It is distributed without any warranty. See [LICENSE](LICENSE) for details.
