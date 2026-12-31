@@ -1477,5 +1477,94 @@
         "reason": "UNSUPPORTED"
       }
     }
+  },
+  "companion-unpaired": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000003",
+    "generation": 2,
+    "revision": 1,
+    "name": "Example C",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "connected",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "missing-version": {
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 10,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
   }
 }

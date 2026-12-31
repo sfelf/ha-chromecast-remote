@@ -383,7 +383,8 @@
           "/devices/00000000-0000-4000-8000-000000000003/playback/title": null,
           "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": null,
           "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": null,
-          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": null
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": null,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "not_configured"
         }
       }
     },
@@ -768,6 +769,45 @@
         "changes": {
           "/devices/00000000-0000-4000-8000-000000000003/revision": 1
         }
+      }
+    }
+  ],
+  "replacement-needs-pairing": [
+    {
+      "event": "replace",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "replacement": "00000000-0000-4000-8000-000000000004",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/name": null,
+          "/devices/00000000-0000-4000-8000-000000000003/generation": null,
+          "/devices/00000000-0000-4000-8000-000000000003/revision": null,
+          "/devices/00000000-0000-4000-8000-000000000003/power": null,
+          "/devices/00000000-0000-4000-8000-000000000003/links/remote": null,
+          "/devices/00000000-0000-4000-8000-000000000003/links/adb": null,
+          "/devices/00000000-0000-4000-8000-000000000003/links/cast": null,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": null,
+          "/devices/00000000-0000-4000-8000-000000000003/links/audio": null,
+          "/devices/00000000-0000-4000-8000-000000000004/name": "Example C",
+          "/devices/00000000-0000-4000-8000-000000000004/generation": 1,
+          "/devices/00000000-0000-4000-8000-000000000004/revision": 0,
+          "/devices/00000000-0000-4000-8000-000000000004/power": "on",
+          "/devices/00000000-0000-4000-8000-000000000004/links/remote": "connected",
+          "/devices/00000000-0000-4000-8000-000000000004/links/adb": "connected",
+          "/devices/00000000-0000-4000-8000-000000000004/links/cast": "connected",
+          "/devices/00000000-0000-4000-8000-000000000004/links/companion": "not_configured",
+          "/devices/00000000-0000-4000-8000-000000000004/links/audio": "not_configured"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-100",
+      "expect": {
+        "decision": "rejected",
+        "code": "STALE_BINDING"
       }
     }
   ]

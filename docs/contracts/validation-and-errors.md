@@ -34,6 +34,7 @@ Report the first failure: parsing, then a reused request ID, then version, then 
 - HA gives each registered physical Chromecast a UUID. Renames, address changes, room moves and reconnections keep it. Replacement hardware gets a new one.
 - Android TV Remote anchors the association. ADB, Cast, companion and audio links are independent of each other.
 - The generation advances whenever the association changes: when it is reassigned or restored, and when a companion is paired, unpaired or replaced. Pairing the same installation again also counts. A link that only connects or disconnects does not change it. An older generation gives `STALE_BINDING`.
+- Pairing sets the companion link to `connected`. Unpairing, reassigning, restoring or replacing the device ends the pairing and sets the link to `not_configured` until a companion is paired again.
 - HA finds a report's source from the authenticated installation. An unpaired source gives `PERMISSION_DENIED` and a pairing for an older generation gives `STALE_BINDING`. A report has no field for a device, and one that includes it is rejected.
 - Each companion installation has its own identity and credentials. Reinstalling needs new pairing, which ends the old association.
 - After a move, check audio mappings that depend on the room. After a reset or a restored backup, verify associations again and advance their generations before accepting work.
@@ -48,7 +49,7 @@ Report the first failure: parsing, then a reused request ID, then version, then 
 
 A receiver accepts only a higher number from the same source. It ignores an equal number as a duplicate and rejects a lower one as late. Gaps are allowed. A late report has no error code because the message itself is valid.
 
-HA assigns `revision` when it captures the state, not when it sends the message. A new subscription begins with a full view of every device. If one of those views is invalid, the dashboard leaves out that device and keeps the others. The dashboard then discards anything from the earlier subscription. The subscription and the report's source are known from the connection and never appear in a message.
+HA assigns `revision` when it captures the state, not when it sends the message. A new subscription begins with a full view of every device. If one of those views is invalid, the dashboard leaves out that device and keeps the others. The dashboard then discards anything from the earlier subscription. Without a current subscription it may keep the last layout, but it blocks every action. The subscription and the report's source are known from the connection and never appear in a message.
 
 ## Freshness
 
@@ -91,7 +92,7 @@ A title keeps its exact characters, including accents, punctuation and text such
 | `failed` | Definitely did not take effect | `DEVICE_OFFLINE`, `MEDIA_CHANGED` or `EXECUTION_FAILED` | See the code table |
 | `unknown` | It may or may not have taken effect | `DELIVERY_UNKNOWN` | `false` |
 
-A request gets one result, or `sent` followed by at most one of `confirmed`, `failed` and `unknown`. Navigation normally stops at `sent`. The dashboard ignores a result with no pending request and any result after a final one. It never claims an effect that was not observed.
+A request gets one result, or `sent` followed by at most one of `confirmed`, `failed` and `unknown`. Navigation normally stops at `sent`. The dashboard ignores a result with no pending request, a `rejected` result after `sent` and any result after a final one. It never claims an effect that was not observed.
 
 An interrupted long press is `unknown`, because the key may have been pressed.
 

@@ -271,6 +271,8 @@ class World:
         """Advance the generation, which ends all work for the old association."""
         device = self.state["devices"][step["device"]]
         device.update(generation=device["generation"] + 1, sequence=None, playback=None)
+        # Any companion pairing belonged to the old association.
+        device["links"]["companion"] = "not_configured"
         self.cancel_invalid(step["device"])
 
     def on_restore(self, step: Message) -> None:
@@ -281,6 +283,7 @@ class World:
         old = self.state["devices"].pop(step["device"])
         self.state["devices"][step["replacement"]] = {
             **old,
+            "links": {**old["links"], "companion": "not_configured"},
             "generation": 1,
             "revision": 0,
             "sequence": None,
@@ -294,9 +297,11 @@ class World:
             if pairing["device"] == step["device"]:
                 del self.state["sources"][source]
         self.on_reassign(step)
+        device = self.state["devices"][step["device"]]
+        device["links"]["companion"] = "connected"
         self.state["sources"][step["source"]] = {
             "device": step["device"],
-            "generation": self.state["devices"][step["device"]]["generation"],
+            "generation": device["generation"],
         }
 
     def on_unpair(self, step: Message) -> None:
@@ -495,10 +500,7 @@ class World:
         message = step["message"]
         if step["subscription"] != self.board["subscription"]:
             return {"decision": "ignored"}
-        if message.get("version") != 1:
-            raise Rejection("UNSUPPORTED_VERSION")
-        if not valid("device-view", message):
-            raise Rejection("INVALID_MESSAGE")
+        check("device-view", message)
         shown = self.board["views"].get(message["device_id"])
         if shown is not None and message["revision"] <= shown:
             return {"decision": "ignored"}
@@ -509,18 +511,22 @@ class World:
         self.board.update(selected=step["device"], hold=None)
 
     def on_present(self, step: Message) -> Message:
-        view = self.views[step["device"]]
-        return {
-            "presentation": present(view["capabilities"].get(step["capability"])),
-        }
+        return {"presentation": self.shown(step["device"], step["capability"])}
+
+    def shown(self, device: str | None, name: str) -> str:
+        """Keep the layout but block every action without a current view."""
+        if self.board["subscription"] is None or device not in self.views:
+            return "blocked"
+        return present(self.views[device]["capabilities"].get(name))
 
     def on_press(self, step: Message) -> Message:
         """Create one intent for the selected device if its view allows it."""
-        view = self.views.get(self.board["selected"] or "")
+        selected = self.board["selected"]
         long = step["press"] == "long"
         name = "navigation.long_press" if long else "navigation.tap"
-        if view is None or present(view["capabilities"].get(name)) != "enabled":
+        if self.shown(selected, name) != "enabled":
             return {"decision": "blocked"}
+        view = self.views[selected]
         self.board["pending"][step["request"]] = "pending"
         self.effects["intents"].append(
             {
@@ -545,15 +551,14 @@ class World:
 
     def on_result(self, step: Message) -> Message:
         message = step["message"]
-        if not valid("control-result", message):
-            raise Rejection("INVALID_MESSAGE")
+        check("control-result", message)
         request, pending = message["request_id"], self.board["pending"]
         if message.get("code") == "REQUEST_CONFLICT":
             # The ID belongs to the first request, whose outcome is still open.
             return {"decision": "warned"}
         if pending.get(request) not in ("pending", "sent"):
             return {"decision": "ignored"}
-        if message["outcome"] == pending[request]:
+        if pending[request] == "sent" and message["outcome"] in ("sent", "rejected"):
             return {"decision": "ignored"}
         pending[request] = message["outcome"]
         return {"decision": "accepted"}

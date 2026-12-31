@@ -1382,7 +1382,8 @@
           "/devices/00000000-0000-4000-8000-000000000001/generation": 2,
           "/sources/companion-a/device": "00000000-0000-4000-8000-000000000001",
           "/sources/companion-a/generation": 2,
-          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "rejected"
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "rejected",
+          "/devices/00000000-0000-4000-8000-000000000001/links/companion": "connected"
         }
       }
     },

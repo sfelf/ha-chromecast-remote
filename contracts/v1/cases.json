@@ -59,6 +59,20 @@
       }
     },
     {
+      "id": "device-view/companion-unpaired",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#companion-unpaired",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
       "id": "device-view/unicode-name",
       "kind": "message",
       "contract": "device-view",
@@ -124,6 +138,21 @@
         "dashboard"
       ],
       "input": "device-view/messages.json#missing-revision",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "device-view/missing-version",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#missing-version",
       "expect": {
         "schema": "invalid",
         "decision": "rejected",
@@ -1992,6 +2021,16 @@
         "ha"
       ],
       "input": "scenarios/identity.json#replacement",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/replacement-needs-pairing",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/identity.json#replacement-needs-pairing",
       "initial": "scenarios/initial-state.json"
     },
     {

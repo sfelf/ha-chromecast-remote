@@ -411,7 +411,8 @@
           "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
           "/sources/companion-c/device": null,
           "/sources/companion-c/generation": null,
-          "/devices/00000000-0000-4000-8000-000000000003/generation": 2
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "not_configured"
         }
       }
     },
@@ -422,6 +423,17 @@
       "expect": {
         "decision": "rejected",
         "code": "PERMISSION_DENIED"
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#companion-unpaired",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 1
+        }
       }
     }
   ],
@@ -448,7 +460,8 @@
           "/devices/00000000-0000-4000-8000-000000000003/sequence": null,
           "/devices/00000000-0000-4000-8000-000000000003/playback/state": null,
           "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
-          "/devices/00000000-0000-4000-8000-000000000003/generation": 2
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "not_configured"
         }
       }
     },
@@ -469,7 +482,8 @@
         "decision": "done",
         "changes": {
           "/sources/companion-c/generation": 3,
-          "/devices/00000000-0000-4000-8000-000000000003/generation": 3
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 3,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "connected"
         }
       }
     },
@@ -489,18 +503,6 @@
   ],
   "two-companions": [
     {
-      "event": "set_link",
-      "device": "00000000-0000-4000-8000-000000000002",
-      "link": "companion",
-      "state": "connected",
-      "expect": {
-        "decision": "done",
-        "changes": {
-          "/devices/00000000-0000-4000-8000-000000000002/links/companion": "connected"
-        }
-      }
-    },
-    {
       "event": "pair",
       "source": "companion-b",
       "device": "00000000-0000-4000-8000-000000000002",
@@ -509,7 +511,8 @@
         "changes": {
           "/sources/companion-b/device": "00000000-0000-4000-8000-000000000002",
           "/sources/companion-b/generation": 2,
-          "/devices/00000000-0000-4000-8000-000000000002/generation": 2
+          "/devices/00000000-0000-4000-8000-000000000002/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000002/links/companion": "connected"
         }
       }
     },
@@ -561,7 +564,8 @@
           "/devices/00000000-0000-4000-8000-000000000002/sequence": null,
           "/devices/00000000-0000-4000-8000-000000000002/playback/state": null,
           "/devices/00000000-0000-4000-8000-000000000002/playback/session_id": null,
-          "/devices/00000000-0000-4000-8000-000000000002/generation": 3
+          "/devices/00000000-0000-4000-8000-000000000002/generation": 3,
+          "/devices/00000000-0000-4000-8000-000000000002/links/companion": "not_configured"
         }
       }
     },

@@ -556,12 +556,27 @@
     },
     {
       "event": "result",
+      "input": "control-result/messages.json#version-2",
+      "expect": {
+        "decision": "rejected",
+        "code": "UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "event": "result",
       "input": "control-result/messages.json#sent",
       "expect": {
         "decision": "accepted",
         "changes": {
           "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "sent"
         }
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#first-stale",
+      "expect": {
+        "decision": "ignored"
       }
     },
     {
@@ -794,6 +809,24 @@
       }
     },
     {
+      "event": "present",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "capability": "navigation.tap",
+      "expect": {
+        "decision": "done",
+        "presentation": "blocked"
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a2",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "blocked"
+      }
+    },
+    {
       "event": "subscribe",
       "subscription": "sub-2",
       "inputs": [
@@ -997,6 +1030,15 @@
       "event": "view",
       "subscription": "sub-1",
       "input": "device-view/messages.json#missing-revision",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#missing-version",
       "expect": {
         "decision": "rejected",
         "code": "INVALID_MESSAGE"
