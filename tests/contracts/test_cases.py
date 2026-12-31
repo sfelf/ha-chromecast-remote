@@ -186,11 +186,15 @@ def test_every_wrong_expectation_is_noticed(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_other_devices_never_change() -> None:
-    """A device event may name only its own device in the expected changes."""
+    """Expect changes only for the event's own device or its paired source.
+
+    Moving an installation may also change the device that it leaves.
+    """
     for name, case in CASES.items():
         if case["kind"] != "scenario":
             continue
-        pairings = {"companion-b": "2", "companion-c": "3", "companion-new": "3"}
+        sources = document(case["initial"])["sources"]
+        pairings = {source: pairing["device"] for source, pairing in sources.items()}
         for step in load(case["input"]):
             touched = {
                 path.split("/")[2]
@@ -199,9 +203,12 @@ def test_other_devices_never_change() -> None:
             }
             if step["event"] in ("restore", "replace"):
                 continue
-            assert len(touched) <= 1, name
-            if step["event"] == "report":
-                assert all(item[-1] == pairings[step["source"]] for item in touched)
+            allowed = {step.get("device")}
+            if step["event"] in ("report", "unpair", "pair"):
+                allowed.add(pairings.get(step["source"]))
+            if step["event"] == "pair":
+                pairings[step["source"]] = step["device"]
+            assert touched <= allowed, name
             assert len(step["expect"].get("dispatches", [])) <= 1, name
 
 

@@ -296,6 +296,9 @@ class World:
         for source, pairing in list(self.state["sources"].items()):
             if pairing["device"] == step["device"]:
                 del self.state["sources"][source]
+        # An installation serves one device, so moving it ends its old pairing.
+        if step["source"] in self.state["sources"]:
+            self.on_unpair(step)
         self.on_reassign(step)
         device = self.state["devices"][step["device"]]
         device["links"]["companion"] = "connected"
@@ -306,7 +309,10 @@ class World:
 
     def on_unpair(self, step: Message) -> None:
         pairing = self.state["sources"].pop(step["source"])
-        self.on_reassign(pairing)
+        device = self.state["devices"].get(pairing["device"])
+        # A replaced device or a newer generation has already ended the pairing.
+        if device and device["generation"] == pairing["generation"]:
+            self.on_reassign(pairing)
 
     def on_capture(self, step: Message) -> Message:
         """Publish the current view. The revision advances with the capture."""

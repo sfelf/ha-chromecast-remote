@@ -1768,6 +1768,16 @@
       "initial": "scenarios/initial-state.json"
     },
     {
+      "id": "scenario/reports/companion-moved",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#companion-moved",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
       "id": "scenario/requests/tap",
       "kind": "scenario",
       "consumers": [

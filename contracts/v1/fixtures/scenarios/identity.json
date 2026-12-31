@@ -809,6 +809,20 @@
         "decision": "rejected",
         "code": "STALE_BINDING"
       }
+    },
+    {
+      "event": "pair",
+      "source": "companion-c",
+      "device": "00000000-0000-4000-8000-000000000004",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000004/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000004/links/companion": "connected",
+          "/sources/companion-c/device": "00000000-0000-4000-8000-000000000004",
+          "/sources/companion-c/generation": 2
+        }
+      }
     }
   ]
 }

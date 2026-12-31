@@ -580,5 +580,112 @@
         }
       }
     }
+  ],
+  "companion-moved": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#device-c",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "waiting"
+        }
+      }
+    },
+    {
+      "event": "pair",
+      "source": "companion-c",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a3",
+            "outcome": "rejected",
+            "retryable": true,
+            "code": "STALE_BINDING"
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "rejected",
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "not_configured",
+          "/devices/00000000-0000-4000-8000-000000000001/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000001/links/companion": "connected",
+          "/sources/companion-c/device": "00000000-0000-4000-8000-000000000001",
+          "/sources/companion-c/generation": 2
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#companion-unpaired",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 1
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-0",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/sequence": 0,
+          "/devices/00000000-0000-4000-8000-000000000001/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000001/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "reassign",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/generation": 3,
+          "/devices/00000000-0000-4000-8000-000000000001/sequence": null,
+          "/devices/00000000-0000-4000-8000-000000000001/playback/state": null,
+          "/devices/00000000-0000-4000-8000-000000000001/playback/session_id": null,
+          "/devices/00000000-0000-4000-8000-000000000001/links/companion": "not_configured"
+        }
+      }
+    },
+    {
+      "event": "pair",
+      "source": "companion-c",
+      "device": "00000000-0000-4000-8000-000000000002",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000002/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000002/links/companion": "connected",
+          "/sources/companion-c/device": "00000000-0000-4000-8000-000000000002"
+        }
+      }
+    }
   ]
 }
