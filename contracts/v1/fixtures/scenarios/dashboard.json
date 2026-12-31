@@ -1,0 +1,1086 @@
+{
+  "late-view": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#a-revision-8",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#a-revision-9",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#a-revision-10",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 10
+        }
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#b-revision-4",
+      "expect": {
+        "decision": "ignored"
+      }
+    }
+  ],
+  "new-subscription": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "disconnect",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/subscription": null
+        }
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#a-revision-10",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "subscribe",
+      "subscription": "sub-2",
+      "inputs": [
+        "device-view/messages.json#a-revision-0",
+        "device-view/messages.json#b-revision-0"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-2",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 0,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 0
+        }
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#a-revision-10",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-2",
+      "input": "device-view/messages.json#a-revision-1",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 1
+        }
+      }
+    }
+  ],
+  "removed-device": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "subscribe",
+      "subscription": "sub-2",
+      "inputs": [
+        "device-view/messages.json#b-revision-0"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-2",
+          "/dashboard/selected": null,
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": null,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 0
+        }
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "blocked"
+      }
+    }
+  ],
+  "hold-and-select": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "hold",
+      "action": "down",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/hold": "down"
+        }
+      }
+    },
+    {
+      "event": "hold_tick",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "expect": {
+        "decision": "accepted",
+        "intents": [
+          {
+            "version": 1,
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "generation": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "action": "down",
+            "arguments": {
+              "press": "tap"
+            }
+          }
+        ],
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "pending"
+        }
+      }
+    },
+    {
+      "event": "hold_tick",
+      "request": "00000000-0000-4000-8000-0000000000a2",
+      "expect": {
+        "decision": "accepted",
+        "intents": [
+          {
+            "version": 1,
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "generation": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a2",
+            "action": "down",
+            "arguments": {
+              "press": "tap"
+            }
+          }
+        ],
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a2": "pending"
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000002",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000002",
+          "/dashboard/hold": null
+        }
+      }
+    },
+    {
+      "event": "hold_tick",
+      "request": "00000000-0000-4000-8000-0000000000a3",
+      "expect": {
+        "decision": "blocked"
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#first-stale",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "rejected"
+        }
+      }
+    }
+  ],
+  "hold-and-power-off": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "hold",
+      "action": "down",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/hold": "down"
+        }
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#a-power-off",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 10,
+          "/dashboard/hold": null
+        }
+      }
+    },
+    {
+      "event": "hold_tick",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "expect": {
+        "decision": "blocked"
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a2",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "blocked"
+      }
+    }
+  ],
+  "hold-and-reassigned": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "hold",
+      "action": "down",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/hold": "down"
+        }
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#a-generation-2",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 10,
+          "/dashboard/hold": null
+        }
+      }
+    },
+    {
+      "event": "hold_tick",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "expect": {
+        "decision": "blocked"
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a2",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "accepted",
+        "intents": [
+          {
+            "version": 1,
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "generation": 2,
+            "request_id": "00000000-0000-4000-8000-0000000000a2",
+            "action": "select",
+            "arguments": {
+              "press": "tap"
+            }
+          }
+        ],
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a2": "pending"
+        }
+      }
+    }
+  ],
+  "other-device-changes": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "hold",
+      "action": "down",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/hold": "down"
+        }
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#b-power-off",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 5
+        }
+      }
+    },
+    {
+      "event": "hold_tick",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "expect": {
+        "decision": "accepted",
+        "intents": [
+          {
+            "version": 1,
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "generation": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "action": "down",
+            "arguments": {
+              "press": "tap"
+            }
+          }
+        ],
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "pending"
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "accepted",
+        "intents": [
+          {
+            "version": 1,
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "generation": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "action": "select",
+            "arguments": {
+              "press": "tap"
+            }
+          }
+        ],
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "pending"
+        }
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#version-2",
+      "expect": {
+        "decision": "rejected",
+        "code": "UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#sent",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "sent"
+        }
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#first-stale",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#sent",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#confirmed",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "confirmed"
+        }
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#failed",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#sent",
+      "expect": {
+        "decision": "ignored"
+      }
+    }
+  ],
+  "unmatched-result": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a2",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "accepted",
+        "intents": [
+          {
+            "version": 1,
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "generation": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a2",
+            "action": "select",
+            "arguments": {
+              "press": "tap"
+            }
+          }
+        ],
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a2": "pending"
+        }
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#sent",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#sent-retryable",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    }
+  ],
+  "conflict-keeps-first-request": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "accepted",
+        "intents": [
+          {
+            "version": 1,
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "generation": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "action": "select",
+            "arguments": {
+              "press": "tap"
+            }
+          }
+        ],
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "pending"
+        }
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#request-conflict",
+      "expect": {
+        "decision": "warned"
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#sent",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "sent"
+        }
+      }
+    }
+  ],
+  "reconnect-sends-nothing": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "accepted",
+        "intents": [
+          {
+            "version": 1,
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "generation": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "action": "select",
+            "arguments": {
+              "press": "tap"
+            }
+          }
+        ],
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "pending"
+        }
+      }
+    },
+    {
+      "event": "disconnect",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/subscription": null,
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": null
+        }
+      }
+    },
+    {
+      "event": "present",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "capability": "navigation.tap",
+      "expect": {
+        "decision": "done",
+        "presentation": "blocked"
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a2",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "blocked"
+      }
+    },
+    {
+      "event": "subscribe",
+      "subscription": "sub-2",
+      "inputs": [
+        "device-view/messages.json#a-revision-0",
+        "device-view/messages.json#b-revision-0"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-2",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 0,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 0
+        }
+      }
+    },
+    {
+      "event": "result",
+      "input": "control-result/messages.json#sent",
+      "expect": {
+        "decision": "ignored"
+      }
+    }
+  ],
+  "unsupported-version": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#version-2",
+      "expect": {
+        "decision": "rejected",
+        "code": "UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "accepted",
+        "intents": [
+          {
+            "version": 1,
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "generation": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "action": "select",
+            "arguments": {
+              "press": "tap"
+            }
+          }
+        ],
+        "changes": {
+          "/dashboard/pending/00000000-0000-4000-8000-0000000000a1": "pending"
+        }
+      }
+    }
+  ],
+  "presentation": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#every-presentation"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 1
+        }
+      }
+    },
+    {
+      "event": "present",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "capability": "navigation.tap",
+      "expect": {
+        "decision": "done",
+        "presentation": "enabled"
+      }
+    },
+    {
+      "event": "present",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "capability": "navigation.long_press",
+      "expect": {
+        "decision": "done",
+        "presentation": "disabled"
+      }
+    },
+    {
+      "event": "present",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "capability": "playback.state",
+      "expect": {
+        "decision": "done",
+        "presentation": "setup"
+      }
+    },
+    {
+      "event": "present",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "capability": "playback.metadata",
+      "expect": {
+        "decision": "done",
+        "presentation": "blocked"
+      }
+    },
+    {
+      "event": "present",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "capability": "playback.position",
+      "expect": {
+        "decision": "done",
+        "presentation": "setup"
+      }
+    },
+    {
+      "event": "present",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "capability": "playback.seek",
+      "expect": {
+        "decision": "done",
+        "presentation": "hidden"
+      }
+    },
+    {
+      "event": "present",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "capability": "app.launch",
+      "expect": {
+        "decision": "done",
+        "presentation": "blocked"
+      }
+    },
+    {
+      "event": "select",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/dashboard/selected": "00000000-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "action": "select",
+      "press": "long",
+      "expect": {
+        "decision": "blocked"
+      }
+    }
+  ],
+  "invalid-view": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [
+        "device-view/messages.json#a-revision-9",
+        "device-view/messages.json#b-revision-4"
+      ],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": 9,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 4
+        }
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#missing-revision",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "event": "view",
+      "subscription": "sub-1",
+      "input": "device-view/messages.json#missing-version",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "event": "subscribe",
+      "subscription": "sub-2",
+      "inputs": [
+        "device-view/messages.json#missing-revision",
+        "device-view/messages.json#b-revision-0"
+      ],
+      "expect": {
+        "decision": "partial",
+        "changes": {
+          "/dashboard/subscription": "sub-2",
+          "/dashboard/views/00000000-0000-4000-8000-000000000001": null,
+          "/dashboard/views/00000000-0000-4000-8000-000000000002": 0
+        }
+      }
+    }
+  ],
+  "empty": [
+    {
+      "event": "subscribe",
+      "subscription": "sub-1",
+      "inputs": [],
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/dashboard/subscription": "sub-1"
+        }
+      }
+    },
+    {
+      "event": "press",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "action": "select",
+      "press": "tap",
+      "expect": {
+        "decision": "blocked"
+      }
+    }
+  ]
+}

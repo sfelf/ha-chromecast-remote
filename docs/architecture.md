@@ -15,11 +15,20 @@ The Home Assistant integration connects one Android TV Remote entry to its optio
 
 Keep one runtime per TV. Store optional feature choices separately from the native links. A feature can lose its source without invalidating independent controls. Detach listeners and timers when a binding changes or an entry unloads.
 
-## Three interfaces
+## Physical identity
 
-1. **View.** Home Assistant returns a versioned view containing a public TV key, binding generation, link status, power state and available capabilities. Optional fields carry only the data needed by the UI. A successful link check alone does not establish that a command will work.
-2. **Intent.** The card supplies a TV key, generation, request ID, allowed action and bounded arguments. Home Assistant checks the caller's permissions and resolves the current destination again before dispatch. Reject arbitrary service names, commands and caller-provided endpoints.
-3. **Observation.** An authorized provider supplies a version, kind, monotonic sequence and typed payload. The receiver binds the source to a TV independently of the payload. Reject stale, malformed and conflicting reports without advancing the accepted sequence. The first prototype uses an in-memory provider.
+Home Assistant gives each registered physical Chromecast a UUID. The UUID stays the same after a rename, a new address, a room move or a reconnection. Replacement hardware gets a new one, so nothing meant for the old device can reach it. Names can repeat and never identify a device.
+
+Android TV Remote anchors the association. The ADB, Cast, companion and audio links are separate, and each can be missing without affecting the others. The binding generation advances whenever the association changes, including when a companion is paired, unpaired or replaced. This makes older work invalid. Losing a connection does not advance it.
+
+## Four interfaces
+
+The [contracts](../contracts/v1/README.md) define these messages and the shared cases that test them. See also [capabilities](contracts/capabilities.md), [validation, outcomes and retries](contracts/validation-and-errors.md) and [versioning](versioning.md).
+
+1. **Device View.** Home Assistant returns a versioned view containing the device UUID, binding generation, revision, link status, power state and capabilities. The dashboard ignores a view that is not newer than the one it shows. Optional fields carry only the data needed by the UI. A successful link check alone does not establish that a command will work.
+2. **Control Intent.** The card supplies a device UUID, generation, request ID, allowed action and bounded arguments. Home Assistant checks the caller's permissions and resolves the current destination again before dispatch. Reject arbitrary service names, commands and caller-provided endpoints.
+3. **Control Result.** Home Assistant returns the request ID, an outcome, any error code and whether the user may try again. `sent` does not claim an effect, and an uncertain action is never repeated.
+4. **Companion Report.** An authorized provider supplies a version, kind, monotonic sequence, sample time and typed payload. The receiver binds the source to a TV independently of the payload. Reject stale, malformed and conflicting reports without advancing the accepted sequence. The first prototype uses an in-memory provider.
 
 ## Operational rules
 

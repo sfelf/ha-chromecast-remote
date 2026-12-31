@@ -21,6 +21,7 @@ Use three simulated TVs. Rename one TV's entities, remove an optional connection
 | Resource | Purpose |
 | --- | --- |
 | [Architecture](docs/architecture.md) | Component boundaries, data flow and failure handling |
+| [Contracts](contracts/v1/README.md) | Message schemas and shared test cases |
 | [Development plan](docs/roadmap.md) | The first three workstreams and their integration point |
 | [GitHub Issues](https://github.com/sfelf/ha-chromecast-remote/issues) | Current tasks, acceptance criteria and blockers |
 | [Contributing](CONTRIBUTING.md) | Development workflow and privacy checks |

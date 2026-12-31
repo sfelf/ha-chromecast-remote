@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ha-chromecast-remote:contracts:companion-report:1",
+  "title": "Companion Report",
+  "description": "Android to HA. A complete playback snapshot. Producers must satisfy this whole schema. Receivers check #/$defs/core first, then each optional field.",
+  "allOf": [
+    {
+      "$ref": "#/$defs/core"
+    },
+    {
+      "properties": {
+        "playback": {
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/title"
+            },
+            "position_seconds": {
+              "$ref": "#/$defs/position_seconds"
+            },
+            "duration_seconds": {
+              "$ref": "#/$defs/duration_seconds"
+            }
+          },
+          "if": {
+            "properties": {
+              "state": {
+                "const": "idle"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "title": false,
+              "position_seconds": false,
+              "duration_seconds": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "core": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "kind",
+        "sequence",
+        "sampled_at_ms",
+        "playback"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "kind": {
+          "const": "playback"
+        },
+        "sequence": {
+          "description": "Orders reports within one pairing and binding. It survives app restarts.",
+          "$ref": "#/$defs/counter"
+        },
+        "sampled_at_ms": {
+          "description": "Unix time in milliseconds. Used for freshness only, never for order.",
+          "$ref": "#/$defs/counter"
+        },
+        "playback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "$ref": "#/$defs/state"
+            },
+            "session_id": {
+              "$ref": "#/$defs/session_id"
+            },
+            "title": true,
+            "position_seconds": true,
+            "duration_seconds": true
+          },
+          "if": {
+            "properties": {
+              "state": {
+                "const": "idle"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "session_id": false
+            }
+          },
+          "else": {
+            "required": [
+              "session_id"
+            ]
+          }
+        },
+        "extensions": {
+          "$ref": "#/$defs/extensions"
+        }
+      }
+    },
+    "title": {
+      "description": "Text to show unchanged. Control characters are invalid.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    },
+    "position_seconds": {
+      "$ref": "#/$defs/seconds"
+    },
+    "duration_seconds": {
+      "$ref": "#/$defs/seconds"
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 31536000
+    },
+    "counter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "session_id": {
+      "description": "Opaque media session identity. It never selects a device.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "not": {
+        "pattern": "[^A-Za-z0-9._-]"
+      }
+    },
+    "state": {
+      "enum": [
+        "playing",
+        "paused",
+        "buffering",
+        "idle"
+      ]
+    },
+    "extensions": {
+      "description": "The only place for unknown data. Receivers ignore entries they do not know.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "minLength": 1,
+        "maxLength": 64
+      }
+    }
+  }
+}
