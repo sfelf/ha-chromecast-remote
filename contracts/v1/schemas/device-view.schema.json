@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ha-chromecast-remote:contracts:device-view:1",
+  "title": "Device View",
+  "description": "HA to dashboard. The full current view of one physical Chromecast.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "device_id",
+    "generation",
+    "revision",
+    "name",
+    "links",
+    "power",
+    "capabilities"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "device_id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "generation": {
+      "$ref": "#/$defs/counter"
+    },
+    "revision": {
+      "description": "Assigned when HA captures the state. Ordered per device within one subscription.",
+      "$ref": "#/$defs/counter"
+    },
+    "name": {
+      "description": "Display only. Names can repeat and never identify a device.",
+      "$ref": "#/$defs/title"
+    },
+    "links": {
+      "$ref": "#/$defs/links"
+    },
+    "power": {
+      "enum": [
+        "on",
+        "off",
+        "unknown"
+      ]
+    },
+    "capabilities": {
+      "$ref": "#/$defs/capabilities"
+    },
+    "playback": {
+      "$ref": "#/$defs/playback"
+    },
+    "extensions": {
+      "$ref": "#/$defs/extensions"
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "counter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "title": {
+      "description": "Text to show unchanged. Control characters are invalid.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "not": {
+        "pattern": "[\\u0000-\\u001f\\u007f-\\u009f]"
+      }
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 31536000
+    },
+    "session_id": {
+      "description": "Opaque media session identity. It never selects a device.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "not": {
+        "pattern": "[^A-Za-z0-9._-]"
+      }
+    },
+    "state": {
+      "enum": [
+        "playing",
+        "paused",
+        "buffering",
+        "idle"
+      ]
+    },
+    "extensions": {
+      "description": "The only place for unknown data. Receivers ignore entries they do not know.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "minLength": 1,
+        "maxLength": 64
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "remote",
+        "adb",
+        "cast",
+        "companion",
+        "audio"
+      ],
+      "properties": {
+        "remote": {
+          "$ref": "#/$defs/link"
+        },
+        "adb": {
+          "$ref": "#/$defs/link"
+        },
+        "cast": {
+          "$ref": "#/$defs/link"
+        },
+        "companion": {
+          "$ref": "#/$defs/link"
+        },
+        "audio": {
+          "$ref": "#/$defs/link"
+        }
+      }
+    },
+    "link": {
+      "enum": [
+        "connected",
+        "disconnected",
+        "not_configured",
+        "conflict"
+      ]
+    },
+    "capabilities": {
+      "description": "Keyed by capability name. New names may be added within this major.",
+      "type": "object",
+      "required": [
+        "navigation.tap",
+        "navigation.long_press",
+        "playback.state",
+        "playback.metadata",
+        "playback.position",
+        "playback.seek"
+      ],
+      "maxProperties": 64,
+      "propertyNames": {
+        "minLength": 1,
+        "maxLength": 64,
+        "not": {
+          "pattern": "[^a-z0-9_.]"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/capability"
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supported",
+        "available"
+      ],
+      "properties": {
+        "supported": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            "NOT_CONFIGURED",
+            "DEVICE_OFFLINE",
+            "UNSUPPORTED_VERSION",
+            "PERMISSION_DENIED",
+            "BINDING_CONFLICT",
+            "NOT_REPORTED",
+            "UNSUPPORTED"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "supported": {
+              "const": true
+            },
+            "available": {
+              "const": true
+            },
+            "reason": false
+          },
+          "required": []
+        },
+        {
+          "properties": {
+            "supported": {
+              "enum": [
+                true,
+                null
+              ]
+            },
+            "available": {
+              "const": false
+            },
+            "reason": {
+              "enum": [
+                "NOT_CONFIGURED",
+                "DEVICE_OFFLINE",
+                "UNSUPPORTED_VERSION",
+                "PERMISSION_DENIED",
+                "BINDING_CONFLICT",
+                "NOT_REPORTED"
+              ]
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        {
+          "properties": {
+            "supported": {
+              "const": false
+            },
+            "available": {
+              "const": false
+            },
+            "reason": {
+              "const": "UNSUPPORTED"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        }
+      ]
+    },
+    "playback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "session_id": {
+          "$ref": "#/$defs/session_id"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "position_seconds": {
+          "$ref": "#/$defs/seconds"
+        },
+        "duration_seconds": {
+          "$ref": "#/$defs/seconds"
+        },
+        "sampled_at_ms": {
+          "$ref": "#/$defs/counter"
+        }
+      },
+      "dependentRequired": {
+        "position_seconds": [
+          "sampled_at_ms"
+        ]
+      },
+      "if": {
+        "properties": {
+          "state": {
+            "const": "idle"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "maxProperties": 1
+      },
+      "else": {
+        "required": [
+          "session_id"
+        ]
+      }
+    }
+  }
+}

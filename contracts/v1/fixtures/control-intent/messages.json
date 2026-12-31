@@ -1,0 +1,324 @@
+{
+  "select-tap": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "select-long": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "long"
+    }
+  },
+  "up-tap": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "up",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "down-tap": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "down",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "left-tap": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "left",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "right-tap": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "right",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "back-tap": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "back",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "home-tap": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "home",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "menu": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "menu",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "power": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "power",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "text-command": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "text:example",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "repeat-count": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap",
+      "repeat": 5
+    }
+  },
+  "hold-duration": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "long",
+      "hold_secs": 60
+    }
+  },
+  "service-name": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    },
+    "service": "remote.send_command"
+  },
+  "endpoint": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    },
+    "endpoint": "https://example.invalid/"
+  },
+  "extensions": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    },
+    "extensions": {}
+  },
+  "missing-press": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {}
+  },
+  "missing-request": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "device-by-name": {
+    "version": 1,
+    "device_id": "Example A",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "null-generation": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": null,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "raw-control": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "up\n",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "escaped-control": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "up\\u000a",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "encoded-control": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "up%0A",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "repeatedly-encoded-control": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "up%25250A",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "version-2": {
+    "version": 2,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "unregistered-device": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000004",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "second-tap": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a2",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "generation-2": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 2,
+    "request_id": "00000000-0000-4000-8000-0000000000a3",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "device-b": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000002",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a2",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "second-version-2": {
+    "version": 2,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a2",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "device-d": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000004",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a3",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  },
+  "device-c": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000003",
+    "generation": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a3",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
+  }
+}

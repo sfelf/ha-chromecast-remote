@@ -1,0 +1,1481 @@
+{
+  "native-only": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "native-adb": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000002",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example B",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "full": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000003",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example C",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "connected",
+      "companion": "connected",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": true,
+        "available": true
+      },
+      "playback.metadata": {
+        "supported": true,
+        "available": true
+      },
+      "playback.position": {
+        "supported": true,
+        "available": true
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    },
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400,
+      "sampled_at_ms": 1893456000000
+    }
+  },
+  "companion-silent": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000003",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example C",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "connected",
+      "companion": "connected",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": true,
+        "available": false,
+        "reason": "NOT_REPORTED"
+      },
+      "playback.metadata": {
+        "supported": true,
+        "available": false,
+        "reason": "NOT_REPORTED"
+      },
+      "playback.position": {
+        "supported": true,
+        "available": false,
+        "reason": "NOT_REPORTED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "unicode-name": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Séjour · 居間 — “TV” 100%",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "future-capability": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      },
+      "app.launch": {
+        "supported": true,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      }
+    },
+    "extensions": {
+      "example.future": [
+        1,
+        {
+          "a": null
+        }
+      ]
+    }
+  },
+  "highest-counters": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 9007199254740991,
+    "revision": 9007199254740991,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "counter-too-high": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 9007199254740992,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "missing-revision": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "unknown-field": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    },
+    "address": "192.0.2.1"
+  },
+  "available-but-unknown": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": null,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "available-but-unsupported": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": false,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "unavailable-without-reason": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": false
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "version-2": {
+    "version": 2,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "full-revision-2": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000003",
+    "generation": 1,
+    "revision": 2,
+    "name": "Example C",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "connected",
+      "companion": "connected",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": true,
+        "available": true
+      },
+      "playback.metadata": {
+        "supported": true,
+        "available": true
+      },
+      "playback.position": {
+        "supported": true,
+        "available": true
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    },
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400,
+      "sampled_at_ms": 1893456000000
+    }
+  },
+  "conflicting-anchor": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "conflict",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": false,
+        "reason": "BINDING_CONFLICT"
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": false,
+        "reason": "BINDING_CONFLICT"
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "missing-anchor": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "not_configured",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "companion-lost": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000003",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example C",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "connected",
+      "companion": "disconnected",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.metadata": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.position": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "adb-lost": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000002",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example B",
+    "links": {
+      "remote": "connected",
+      "adb": "disconnected",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "powered-off": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000003",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example C",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "connected",
+      "companion": "connected",
+      "audio": "not_configured"
+    },
+    "power": "off",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.state": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.metadata": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.position": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "without-title": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000003",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example C",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "connected",
+      "companion": "connected",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": true,
+        "available": true
+      },
+      "playback.metadata": {
+        "supported": true,
+        "available": false,
+        "reason": "NOT_REPORTED"
+      },
+      "playback.position": {
+        "supported": true,
+        "available": true
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    },
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400,
+      "sampled_at_ms": 1893456000000
+    }
+  },
+  "a-revision-9": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 9,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "a-revision-8": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 8,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "b-revision-4": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000002",
+    "generation": 1,
+    "revision": 4,
+    "name": "Example B",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "a-revision-10": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 10,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "a-revision-0": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 0,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "b-revision-0": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000002",
+    "generation": 1,
+    "revision": 0,
+    "name": "Example B",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "a-revision-1": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "a-power-off": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 10,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "off",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "a-generation-2": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 2,
+    "revision": 10,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": true
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "b-power-off": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000002",
+    "generation": 1,
+    "revision": 5,
+    "name": "Example B",
+    "links": {
+      "remote": "connected",
+      "adb": "connected",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "off",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.position": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  },
+  "every-presentation": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": 1,
+    "revision": 1,
+    "name": "Example A",
+    "links": {
+      "remote": "connected",
+      "adb": "not_configured",
+      "cast": "not_configured",
+      "companion": "not_configured",
+      "audio": "not_configured"
+    },
+    "power": "on",
+    "capabilities": {
+      "navigation.tap": {
+        "supported": true,
+        "available": true
+      },
+      "navigation.long_press": {
+        "supported": true,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.state": {
+        "supported": null,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.metadata": {
+        "supported": null,
+        "available": false,
+        "reason": "DEVICE_OFFLINE"
+      },
+      "playback.position": {
+        "supported": true,
+        "available": false,
+        "reason": "NOT_CONFIGURED"
+      },
+      "playback.seek": {
+        "supported": false,
+        "available": false,
+        "reason": "UNSUPPORTED"
+      }
+    }
+  }
+}

@@ -35,6 +35,55 @@ Every Make target requires the pinned uv and runs the privacy scan before projec
 
 At least 90% of all statement and branch opportunities combined must execute. Comparisons use exact counts. Every designated critical module must cover 100% of its branch destinations and statements, so untested code without branches also fails. A critical module also fails if it excludes code from coverage, for example with `# pragma: no cover`, `# pragma: no branch` or a matching custom exclusion or partial-branch pattern. Only `if TYPE_CHECKING:` blocks are allowed, so move `...` stubs to another module or give them a docstring body. Add its exact repository-relative Python path to `tool.foundation.critical` in `pyproject.toml` in the PR introducing isolation, authorization, validation, identity, targeting, privacy or retry decisions in production. Review moves and removals explicitly. The initial list is empty. Missing modules or incomplete reports fail the check. Restore the inventory or measurement and rerun from clean inputs.
 
+## Contract cases
+
+`make test` also checks the [shared contracts](../contracts/v1/README.md). To run only those tests after `make verify-environment` passes:
+
+```sh
+.venv/bin/python -m pytest -c pyproject.toml tests/contracts
+```
+
+They use no network, device, real clock or private data. They validate the schemas, compare the guides with them, and replay every case with a small reference model in normal and shuffled order. A failure names only the case, the step and the kind of result. Read the fixture to see the values.
+
+### Use the cases from another component
+
+1. Read `contracts/v1/cases.json` in place and select the cases whose `consumers` include your component: `ha`, `dashboard` or `companion`.
+2. Set your clock to `clock_ms`. Never wait in real time.
+3. Resolve each fixture reference inside `contracts/v1/fixtures/`. `messages.json#name` selects one entry of a JSON file. A `.raw` file is exact bytes, so give them to your parser unchanged.
+4. Run the case with your own code and compare the results with `expect`. Do not import or port the Python model.
+5. Record the contract commit and the case IDs in your pull request.
+
+| Kind | Input | Expected result |
+| --- | --- | --- |
+| `message` | One JSON message | `schema` says whether the full schema accepts it. `decision` says what a receiver does. |
+| `raw` | Exact bytes | `decision` only |
+| `scenario` | Ordered steps that start from `initial` | One `expect` object per step |
+
+A producer checks its own output against `schema`. A receiver checks `decision`. A decision is `accepted`, `partial`, `ignored`, `rejected`, `waiting`, `duplicate`, `warned`, `blocked`, `done` or a request outcome. `dropped` lists the optional fields a receiver removed.
+
+In a scenario, `changes` lists every trusted value that changed, by path. `null` means the value was removed or cleared. Anything not listed must stay the same, including every other device. `dispatches`, `results`, `intents` and `view` are the messages or presses the step produces, and a missing entry means none. `connection`, `caller`, `source` and `subscription` are trusted context from the test, never message fields. The state paths describe the case format and do not prescribe how your component stores data.
+
+### States and transitions
+
+| State | Starts with | Result | Cases |
+| --- | --- | --- | --- |
+| Success | A current, permitted request or a newer valid report | One dispatch and `sent`, or new playback state | `scenario/requests/tap`, `scenario/reports/order` |
+| Empty | No devices, no report yet or idle playback | Nothing to act on and no invented data | `scenario/dashboard/empty`, `device-view/companion-silent`, `scenario/reports/playback-ends` |
+| Partial | A valid core with an invalid optional field | The field is dropped and dependent features stop | `scenario/reports/negative-duration`, `scenario/identity/partial-details` |
+| Failed | A definite failure at or after dispatch | `failed` with a code | `scenario/requests/definite-failure`, `scenario/requests/failed-later` |
+| Retryable | A temporary condition | `rejected` or `failed` with `retryable`, and nothing is sent again | `scenario/requests/link-lost-before-dispatch`, `scenario/dashboard/reconnect-sends-nothing` |
+| Unknown | Delivery that cannot be determined | `unknown`, never repeated | `scenario/requests/uncertain-delivery`, `scenario/requests/interrupted-long-press` |
+| Invalid | Malformed, forbidden or late input | Rejected with accepted state unchanged | `scenario/reports/rejection-keeps-state`, `companion-report/raw-duplicate-key` |
+
+### Add a case
+
+1. Add the message to the contract's `messages.json`, or a `.raw` file for bytes that are not ordinary JSON. Use invented values only. `.gitattributes` keeps the bytes of raw files unchanged.
+2. Work out the expected result from the [validation rules](contracts/validation-and-errors.md) and write it by hand. Never copy it from the model's output.
+3. Add an entry with a unique ID to `cases.json`. Leave out a consumer only if its standard parser cannot detect the input.
+4. Run the tests. If the model disagrees, decide from the rules which one is wrong.
+
+Add a case for every confirmed defect where possible. Keep the ID when a case is corrected, because other components refer to it.
+
 ## Privacy
 
 The scanner uses the pinned interpreter and standard library with project, config and environment file discovery disabled. Only setup may download the interpreter. No project virtual environment is required for scanning.

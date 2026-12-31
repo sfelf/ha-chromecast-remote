@@ -1,0 +1,589 @@
+{
+  "complete": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "minimal-idle": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "idle"
+    }
+  },
+  "active-without-details": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "paused",
+      "session_id": "session-1"
+    }
+  },
+  "highest-sequence": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 9007199254740991,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "unicode-title": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Été · 東京 — “100%” 🎬 é"
+    }
+  },
+  "percent-encoded-title": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "100%25 %0A %1B[31m \\u001b"
+    }
+  },
+  "repeatedly-encoded-title": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "%250A %25250A %251B"
+    }
+  },
+  "longest-title": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    }
+  },
+  "unknown-extension": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    },
+    "extensions": {
+      "example.future": {
+        "a": [
+          null
+        ]
+      }
+    }
+  },
+  "negative-duration": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": -1
+    }
+  },
+  "position-beyond-duration": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 5401,
+      "duration_seconds": 5400
+    }
+  },
+  "null-title": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": null,
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "empty-title": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "control-in-title": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example\u001b[31m\nFilm",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "title-too-long": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "text-position": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": "61.5",
+      "duration_seconds": 5400
+    }
+  },
+  "all-optional-invalid": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": 1,
+      "position_seconds": -1,
+      "duration_seconds": []
+    }
+  },
+  "idle-with-title": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "idle",
+      "title": "Example Film"
+    }
+  },
+  "oldest-too-old": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893455939999,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "oldest-fresh": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893455940000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "newest-too-new": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456005001,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "newest-fresh": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456005000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "names-a-device": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    },
+    "device_id": "00000000-0000-4000-8000-000000000001"
+  },
+  "names-a-destination": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400,
+      "destination": "Example A"
+    }
+  },
+  "unknown-state": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "rewinding",
+      "session_id": "session-1"
+    }
+  },
+  "active-without-session": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "idle-with-session": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "idle",
+      "session_id": "session-1"
+    }
+  },
+  "negative-sequence": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": -1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "text-sequence": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": "1",
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "missing-sample-time": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "unknown-kind": {
+    "version": 1,
+    "kind": "launcher",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "too-many-extensions": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1"
+    },
+    "extensions": {
+      "example.0": 0,
+      "example.1": 1,
+      "example.2": 2,
+      "example.3": 3,
+      "example.4": 4,
+      "example.5": 5,
+      "example.6": 6,
+      "example.7": 7,
+      "example.8": 8,
+      "example.9": 9,
+      "example.10": 10,
+      "example.11": 11,
+      "example.12": 12,
+      "example.13": 13,
+      "example.14": 14,
+      "example.15": 15,
+      "example.16": 16
+    }
+  },
+  "version-2": {
+    "version": 2,
+    "kind": "playback",
+    "sequence": 1,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "sequence-100": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 100,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "paused-100": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 100,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "paused",
+      "session_id": "session-1"
+    }
+  },
+  "paused-102": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 102,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "paused",
+      "session_id": "session-1"
+    }
+  },
+  "paused-101": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 101,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "paused",
+      "session_id": "session-1"
+    }
+  },
+  "paused-103": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 103,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "paused",
+      "session_id": "session-1"
+    }
+  },
+  "sequence-101-negative-duration": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 101,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": -1
+    }
+  },
+  "sequence-200-without-session": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 200,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "sequence-201-version-2": {
+    "version": 2,
+    "kind": "playback",
+    "sequence": 201,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "sequence-101-old-clock": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 101,
+    "sampled_at_ms": 1893452400000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "sequence-102-future-clock": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 102,
+    "sampled_at_ms": 1893459600000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "sequence-103": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 103,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-1",
+      "title": "Example Film",
+      "position_seconds": 61.5,
+      "duration_seconds": 5400
+    }
+  },
+  "sequence-101-session-2": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 101,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "playing",
+      "session_id": "session-2"
+    }
+  },
+  "sequence-101-idle": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 101,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "idle"
+    }
+  },
+  "paused-0": {
+    "version": 1,
+    "kind": "playback",
+    "sequence": 0,
+    "sampled_at_ms": 1893456000000,
+    "playback": {
+      "state": "paused",
+      "session_id": "session-1"
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "sent": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "sent",
+    "retryable": false
+  },
+  "confirmed": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "confirmed",
+    "retryable": false
+  },
+  "unknown": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "unknown",
+    "retryable": false,
+    "code": "DELIVERY_UNKNOWN"
+  },
+  "rejected-stale": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "rejected",
+    "retryable": true,
+    "code": "STALE_BINDING"
+  },
+  "rejected-permission": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "rejected",
+    "retryable": false,
+    "code": "PERMISSION_DENIED"
+  },
+  "failed": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "failed",
+    "retryable": true,
+    "code": "EXECUTION_FAILED"
+  },
+  "with-extension": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "sent",
+    "retryable": false,
+    "extensions": {
+      "example.future": 1
+    }
+  },
+  "sent-retryable": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "sent",
+    "retryable": true
+  },
+  "confirmed-retryable": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "confirmed",
+    "retryable": true
+  },
+  "unknown-retryable": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "unknown",
+    "retryable": true,
+    "code": "DELIVERY_UNKNOWN"
+  },
+  "unknown-without-code": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "unknown",
+    "retryable": false
+  },
+  "rejected-without-code": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "rejected",
+    "retryable": false
+  },
+  "sent-with-code": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "sent",
+    "retryable": false,
+    "code": "DEVICE_OFFLINE"
+  },
+  "rejected-uncertain": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "rejected",
+    "retryable": false,
+    "code": "DELIVERY_UNKNOWN"
+  },
+  "permission-retryable": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "rejected",
+    "retryable": true,
+    "code": "PERMISSION_DENIED"
+  },
+  "unknown-code": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "rejected",
+    "retryable": false,
+    "code": "SOMETHING_ELSE"
+  },
+  "version-2": {
+    "version": 2,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "sent",
+    "retryable": false
+  },
+  "first-stale": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "rejected",
+    "retryable": true,
+    "code": "STALE_BINDING"
+  },
+  "request-conflict": {
+    "version": 1,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "outcome": "rejected",
+    "retryable": false,
+    "code": "REQUEST_CONFLICT"
+  }
+}

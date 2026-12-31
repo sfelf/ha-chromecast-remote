@@ -1,0 +1,774 @@
+{
+  "three-profiles": [
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#native-only",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/revision": 1
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000002",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#native-adb",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000002/revision": 1
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#companion-silent",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 1
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "playing",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": "Example Film",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": 5400,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#full-revision-2",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 2
+        }
+      }
+    }
+  ],
+  "rename-and-move": [
+    {
+      "event": "rename",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "name": "Renamed",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/name": "Renamed"
+        }
+      }
+    },
+    {
+      "event": "move",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done"
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#select-tap",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "waiting"
+        }
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "outcome": "sent",
+      "expect": {
+        "decision": "sent",
+        "dispatches": [
+          {
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "action": "select",
+            "press": "tap"
+          }
+        ],
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "sent",
+            "retryable": false
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "sent"
+        }
+      }
+    }
+  ],
+  "duplicate-names": [
+    {
+      "event": "rename",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "name": "Example B",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/name": "Example B"
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#device-b",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a2": "waiting"
+        }
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a2",
+      "outcome": "sent",
+      "expect": {
+        "decision": "sent",
+        "dispatches": [
+          {
+            "device_id": "00000000-0000-4000-8000-000000000002",
+            "action": "select",
+            "press": "tap"
+          }
+        ],
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a2",
+            "outcome": "sent",
+            "retryable": false
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a2": "sent"
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#select-tap",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "waiting"
+        }
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "outcome": "sent",
+      "expect": {
+        "decision": "sent",
+        "dispatches": [
+          {
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "action": "select",
+            "press": "tap"
+          }
+        ],
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "sent",
+            "retryable": false
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "sent"
+        }
+      }
+    }
+  ],
+  "replacement": [
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#select-tap",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "waiting"
+        }
+      }
+    },
+    {
+      "event": "replace",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "replacement": "00000000-0000-4000-8000-000000000004",
+      "expect": {
+        "decision": "done",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "rejected",
+            "retryable": false,
+            "code": "PERMISSION_DENIED"
+          }
+        ],
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/name": null,
+          "/devices/00000000-0000-4000-8000-000000000001/generation": null,
+          "/devices/00000000-0000-4000-8000-000000000001/power": null,
+          "/devices/00000000-0000-4000-8000-000000000001/links/remote": null,
+          "/devices/00000000-0000-4000-8000-000000000001/links/adb": null,
+          "/devices/00000000-0000-4000-8000-000000000001/links/cast": null,
+          "/devices/00000000-0000-4000-8000-000000000001/links/companion": null,
+          "/devices/00000000-0000-4000-8000-000000000001/links/audio": null,
+          "/devices/00000000-0000-4000-8000-000000000001/revision": null,
+          "/devices/00000000-0000-4000-8000-000000000004/name": "Example A",
+          "/devices/00000000-0000-4000-8000-000000000004/generation": 1,
+          "/devices/00000000-0000-4000-8000-000000000004/power": "on",
+          "/devices/00000000-0000-4000-8000-000000000004/links/remote": "connected",
+          "/devices/00000000-0000-4000-8000-000000000004/links/adb": "not_configured",
+          "/devices/00000000-0000-4000-8000-000000000004/links/cast": "not_configured",
+          "/devices/00000000-0000-4000-8000-000000000004/links/companion": "not_configured",
+          "/devices/00000000-0000-4000-8000-000000000004/links/audio": "not_configured",
+          "/devices/00000000-0000-4000-8000-000000000004/revision": 0,
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "rejected"
+        }
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "outcome": "sent",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "set_permission",
+      "caller": "caller-1",
+      "device": "00000000-0000-4000-8000-000000000004",
+      "allowed": true,
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/callers/caller-1": [
+            "00000000-0000-4000-8000-000000000001",
+            "00000000-0000-4000-8000-000000000002",
+            "00000000-0000-4000-8000-000000000003",
+            "00000000-0000-4000-8000-000000000004"
+          ]
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#second-tap",
+      "expect": {
+        "decision": "rejected",
+        "code": "PERMISSION_DENIED",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a2",
+            "outcome": "rejected",
+            "retryable": false,
+            "code": "PERMISSION_DENIED"
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a2": "rejected"
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#device-d",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "waiting"
+        }
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a3",
+      "outcome": "sent",
+      "expect": {
+        "decision": "sent",
+        "dispatches": [
+          {
+            "device_id": "00000000-0000-4000-8000-000000000004",
+            "action": "select",
+            "press": "tap"
+          }
+        ],
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a3",
+            "outcome": "sent",
+            "retryable": false
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "sent"
+        }
+      }
+    }
+  ],
+  "restored-backup": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "playing",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": "Example Film",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": 5400,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    },
+    {
+      "event": "restore",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000002/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": null
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-101",
+      "expect": {
+        "decision": "rejected",
+        "code": "STALE_BINDING"
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#select-tap",
+      "expect": {
+        "decision": "rejected",
+        "code": "STALE_BINDING",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "rejected",
+            "retryable": true,
+            "code": "STALE_BINDING"
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "rejected"
+        }
+      }
+    }
+  ],
+  "conflicting-anchor": [
+    {
+      "event": "set_link",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "link": "remote",
+      "state": "conflict",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/links/remote": "conflict"
+        }
+      }
+    },
+    {
+      "event": "set_link",
+      "device": "00000000-0000-4000-8000-000000000002",
+      "link": "remote",
+      "state": "conflict",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000002/links/remote": "conflict"
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#conflicting-anchor",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/revision": 1
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#select-tap",
+      "expect": {
+        "decision": "rejected",
+        "code": "BINDING_CONFLICT",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "rejected",
+            "retryable": false,
+            "code": "BINDING_CONFLICT"
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "rejected"
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#device-b",
+      "expect": {
+        "decision": "rejected",
+        "code": "BINDING_CONFLICT",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a2",
+            "outcome": "rejected",
+            "retryable": false,
+            "code": "BINDING_CONFLICT"
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a2": "rejected"
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#device-c",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "waiting"
+        }
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a3",
+      "outcome": "sent",
+      "expect": {
+        "decision": "sent",
+        "dispatches": [
+          {
+            "device_id": "00000000-0000-4000-8000-000000000003",
+            "action": "select",
+            "press": "tap"
+          }
+        ],
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a3",
+            "outcome": "sent",
+            "retryable": false
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "sent"
+        }
+      }
+    }
+  ],
+  "missing-anchor": [
+    {
+      "event": "set_link",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "link": "remote",
+      "state": "not_configured",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/links/remote": "not_configured"
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#missing-anchor",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/revision": 1
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#select-tap",
+      "expect": {
+        "decision": "rejected",
+        "code": "NOT_CONFIGURED",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "rejected",
+            "retryable": false,
+            "code": "NOT_CONFIGURED"
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "rejected"
+        }
+      }
+    }
+  ],
+  "optional-link-lost-and-recovered": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "playing",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": "Example Film",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": 5400,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    },
+    {
+      "event": "set_link",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "link": "companion",
+      "state": "disconnected",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "disconnected"
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#companion-lost",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 1
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#device-c",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "waiting"
+        }
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a3",
+      "outcome": "sent",
+      "expect": {
+        "decision": "sent",
+        "dispatches": [
+          {
+            "device_id": "00000000-0000-4000-8000-000000000003",
+            "action": "select",
+            "press": "tap"
+          }
+        ],
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a3",
+            "outcome": "sent",
+            "retryable": false
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "sent"
+        }
+      }
+    },
+    {
+      "event": "set_link",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "link": "companion",
+      "state": "connected",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "connected"
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#full-revision-2",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 2
+        }
+      }
+    }
+  ],
+  "adb-lost": [
+    {
+      "event": "set_link",
+      "device": "00000000-0000-4000-8000-000000000002",
+      "link": "adb",
+      "state": "disconnected",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000002/links/adb": "disconnected"
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000002",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#adb-lost",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000002/revision": 1
+        }
+      }
+    }
+  ],
+  "power-off": [
+    {
+      "event": "set_power",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "power": "off",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/power": "off"
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#powered-off",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 1
+        }
+      }
+    }
+  ],
+  "partial-details": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#empty-title",
+      "expect": {
+        "decision": "partial",
+        "dropped": [
+          "title"
+        ],
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 1,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "playing",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": 5400,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#without-title",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 1
+        }
+      }
+    }
+  ]
+}
