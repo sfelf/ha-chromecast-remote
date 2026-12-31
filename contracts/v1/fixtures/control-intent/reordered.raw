@@ -1,0 +1,10 @@
+{
+ "arguments": {
+  "press": "tap"
+ },
+ "action": "select",
+ "request_id": "00000000-0000-4000-8000-0000000000a1",
+ "generation": 1,
+ "device_id": "00000000-0000-4000-8000-000000000001",
+ "version": 1
+}

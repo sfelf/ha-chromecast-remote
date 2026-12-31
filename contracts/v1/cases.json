@@ -1,0 +1,2264 @@
+{
+  "format": 1,
+  "clock_ms": 1893456000000,
+  "cases": [
+    {
+      "id": "device-view/native-only",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#native-only",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "device-view/native-adb",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#native-adb",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "device-view/full",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#full",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "device-view/companion-silent",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#companion-silent",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "device-view/companion-unpaired",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#companion-unpaired",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "device-view/unicode-name",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#unicode-name",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "device-view/future-capability",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#future-capability",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "device-view/highest-counters",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#highest-counters",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "device-view/counter-too-high",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#counter-too-high",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "device-view/missing-revision",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#missing-revision",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "device-view/missing-version",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#missing-version",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "device-view/unknown-field",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#unknown-field",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "device-view/available-but-unknown",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#available-but-unknown",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "device-view/available-but-unsupported",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#available-but-unsupported",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "device-view/unavailable-without-reason",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#unavailable-without-reason",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "device-view/version-2",
+      "kind": "message",
+      "contract": "device-view",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "device-view/messages.json#version-2",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "id": "control-intent/select-tap",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#select-tap",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-intent/select-long",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#select-long",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-intent/up-tap",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#up-tap",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-intent/down-tap",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#down-tap",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-intent/left-tap",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#left-tap",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-intent/right-tap",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#right-tap",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-intent/back-tap",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#back-tap",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-intent/home-tap",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#home-tap",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-intent/menu",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#menu",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/power",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#power",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/text-command",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#text-command",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/repeat-count",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#repeat-count",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/hold-duration",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#hold-duration",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/service-name",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#service-name",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/endpoint",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#endpoint",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/extensions",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#extensions",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/missing-press",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#missing-press",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/missing-request",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#missing-request",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/device-by-name",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#device-by-name",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/null-generation",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#null-generation",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/raw-control",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#raw-control",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/escaped-control",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#escaped-control",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/encoded-control",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#encoded-control",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/repeatedly-encoded-control",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#repeatedly-encoded-control",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/version-2",
+      "kind": "message",
+      "contract": "control-intent",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-intent/messages.json#version-2",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "id": "control-result/sent",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#sent",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-result/confirmed",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#confirmed",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-result/unknown",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#unknown",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-result/rejected-stale",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#rejected-stale",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-result/rejected-permission",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#rejected-permission",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-result/failed",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#failed",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-result/with-extension",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#with-extension",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-result/sent-retryable",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#sent-retryable",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/confirmed-retryable",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#confirmed-retryable",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/unknown-retryable",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#unknown-retryable",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/unknown-without-code",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#unknown-without-code",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/rejected-without-code",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#rejected-without-code",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/sent-with-code",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#sent-with-code",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/rejected-uncertain",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#rejected-uncertain",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/permission-retryable",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#permission-retryable",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/unknown-code",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#unknown-code",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/version-2",
+      "kind": "message",
+      "contract": "control-result",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "control-result/messages.json#version-2",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "id": "companion-report/complete",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#complete",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/minimal-idle",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#minimal-idle",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/active-without-details",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#active-without-details",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/highest-sequence",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#highest-sequence",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/unicode-title",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#unicode-title",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/percent-encoded-title",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#percent-encoded-title",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/repeatedly-encoded-title",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#repeatedly-encoded-title",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/longest-title",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#longest-title",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/unknown-extension",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#unknown-extension",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/negative-duration",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#negative-duration",
+      "expect": {
+        "schema": "invalid",
+        "decision": "partial",
+        "dropped": [
+          "duration_seconds"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/position-beyond-duration",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#position-beyond-duration",
+      "expect": {
+        "schema": "valid",
+        "decision": "partial",
+        "dropped": [
+          "duration_seconds"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/null-title",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#null-title",
+      "expect": {
+        "schema": "invalid",
+        "decision": "partial",
+        "dropped": [
+          "title"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/empty-title",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#empty-title",
+      "expect": {
+        "schema": "invalid",
+        "decision": "partial",
+        "dropped": [
+          "title"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/control-in-title",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#control-in-title",
+      "expect": {
+        "schema": "invalid",
+        "decision": "partial",
+        "dropped": [
+          "title"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/title-too-long",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#title-too-long",
+      "expect": {
+        "schema": "invalid",
+        "decision": "partial",
+        "dropped": [
+          "title"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/text-position",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#text-position",
+      "expect": {
+        "schema": "invalid",
+        "decision": "partial",
+        "dropped": [
+          "position_seconds"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/all-optional-invalid",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#all-optional-invalid",
+      "expect": {
+        "schema": "invalid",
+        "decision": "partial",
+        "dropped": [
+          "title",
+          "position_seconds",
+          "duration_seconds"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/idle-with-title",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#idle-with-title",
+      "expect": {
+        "schema": "invalid",
+        "decision": "partial",
+        "dropped": [
+          "title"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/oldest-too-old",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#oldest-too-old",
+      "expect": {
+        "schema": "valid",
+        "decision": "partial",
+        "dropped": [
+          "position_seconds"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/oldest-fresh",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#oldest-fresh",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/newest-too-new",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#newest-too-new",
+      "expect": {
+        "schema": "valid",
+        "decision": "partial",
+        "dropped": [
+          "position_seconds"
+        ]
+      }
+    },
+    {
+      "id": "companion-report/newest-fresh",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#newest-fresh",
+      "expect": {
+        "schema": "valid",
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/names-a-device",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#names-a-device",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/names-a-destination",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#names-a-destination",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/unknown-state",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#unknown-state",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/active-without-session",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#active-without-session",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/idle-with-session",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#idle-with-session",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/negative-sequence",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#negative-sequence",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/text-sequence",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#text-sequence",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/missing-sample-time",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#missing-sample-time",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/unknown-kind",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#unknown-kind",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/too-many-extensions",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#too-many-extensions",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/version-2",
+      "kind": "message",
+      "contract": "companion-report",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "companion-report/messages.json#version-2",
+      "expect": {
+        "schema": "invalid",
+        "decision": "rejected",
+        "code": "UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "id": "companion-report/raw-duplicate-key",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/duplicate-key.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-nested-duplicate-key",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/nested-duplicate-key.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-escaped-duplicate-key",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/escaped-duplicate-key.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-fractional-sequence",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/fractional-sequence.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-exponent-sequence",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/exponent-sequence.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-fractional-version",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/fractional-version.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-not-a-number",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/not-a-number.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-infinite-number",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/infinite-number.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-truncated",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/truncated.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-empty",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/empty.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-array",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/array.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-invalid-utf8",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/invalid-utf8.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-byte-order-mark",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/byte-order-mark.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-null-byte",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/null-byte.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-unpaired-surrogate",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/unpaired-surrogate.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-deeply-nested",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/deeply-nested.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-longest-message",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/longest-message.raw",
+      "expect": {
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "companion-report/raw-message-too-long",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/message-too-long.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "companion-report/raw-line-endings",
+      "kind": "raw",
+      "contract": "companion-report",
+      "consumers": [
+        "ha"
+      ],
+      "input": "companion-report/line-endings.raw",
+      "expect": {
+        "decision": "accepted"
+      }
+    },
+    {
+      "id": "control-intent/raw-duplicate-action",
+      "kind": "raw",
+      "contract": "control-intent",
+      "consumers": [
+        "ha"
+      ],
+      "input": "control-intent/duplicate-action.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/raw-fractional-generation",
+      "kind": "raw",
+      "contract": "control-intent",
+      "consumers": [
+        "ha"
+      ],
+      "input": "control-intent/fractional-generation.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-intent/raw-truncated",
+      "kind": "raw",
+      "contract": "control-intent",
+      "consumers": [
+        "ha"
+      ],
+      "input": "control-intent/truncated.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "device-view/raw-truncated",
+      "kind": "raw",
+      "contract": "device-view",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "device-view/truncated.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "control-result/raw-truncated",
+      "kind": "raw",
+      "contract": "control-result",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "control-result/truncated.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "id": "scenario/reports/order",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#order",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/negative-duration",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#negative-duration",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/rejection-keeps-state",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#rejection-keeps-state",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/clock-error",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#clock-error",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/new-session",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#new-session",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/playback-ends",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#playback-ends",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/app-restart",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#app-restart",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/reinstalled",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#reinstalled",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/unpaired",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#unpaired",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/reassigned",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#reassigned",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/companion-moved",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#companion-moved",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/tap",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#tap",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/long-press",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#long-press",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/confirmed-later",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#confirmed-later",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/failed-later",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#failed-later",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/definite-failure",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#definite-failure",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/uncertain-delivery",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#uncertain-delivery",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/interrupted-long-press",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#interrupted-long-press",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/permission-lost",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#permission-lost",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/other-caller",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#other-caller",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/unregistered-device",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#unregistered-device",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/reassigned-while-waiting",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#reassigned-while-waiting",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/power-off-while-waiting",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#power-off-while-waiting",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/link-lost-before-dispatch",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#link-lost-before-dispatch",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/duplicate-while-waiting",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#duplicate-while-waiting",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/conflicting-reuse",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#conflicting-reuse",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/connection-closed",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#connection-closed",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/remembered-for-10-minutes",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#remembered-for-10-minutes",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/waiting-is-not-forgotten",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#waiting-is-not-forgotten",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/invalid-with-readable-id",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#invalid-with-readable-id",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/not-configured",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#not-configured",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/still-valid-while-waiting",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#still-valid-while-waiting",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/reports/two-companions",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/reports.json#two-companions",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/three-profiles",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#three-profiles",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/rename-and-move",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#rename-and-move",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/duplicate-names",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#duplicate-names",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/replacement",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#replacement",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/replacement-needs-pairing",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "companion"
+      ],
+      "input": "scenarios/identity.json#replacement-needs-pairing",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/restored-backup",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#restored-backup",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/conflicting-anchor",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#conflicting-anchor",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/missing-anchor",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#missing-anchor",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/optional-link-lost-and-recovered",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#optional-link-lost-and-recovered",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/adb-lost",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#adb-lost",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/power-off",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#power-off",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/identity/partial-details",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/identity.json#partial-details",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/late-view",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#late-view",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/new-subscription",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#new-subscription",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/removed-device",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#removed-device",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/hold-and-select",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#hold-and-select",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/hold-and-power-off",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#hold-and-power-off",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/hold-and-reassigned",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#hold-and-reassigned",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/other-device-changes",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#other-device-changes",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/results",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#results",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/unmatched-result",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#unmatched-result",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/conflict-keeps-first-request",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#conflict-keeps-first-request",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/reconnect-sends-nothing",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#reconnect-sends-nothing",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/unsupported-version",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#unsupported-version",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/presentation",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#presentation",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/invalid-view",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#invalid-view",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/dashboard/empty",
+      "kind": "scenario",
+      "consumers": [
+        "dashboard"
+      ],
+      "input": "scenarios/dashboard.json#empty",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/malformed-reuse",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/requests.json#malformed-reuse",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/paired-while-waiting",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#paired-while-waiting",
+      "initial": "scenarios/initial-state.json"
+    }
+  ]
+}

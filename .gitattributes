@@ -1,0 +1,2 @@
+# Malformed contract fixtures must keep their exact bytes.
+contracts/**/*.raw -text

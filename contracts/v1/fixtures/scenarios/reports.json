@@ -1,0 +1,691 @@
+{
+  "order": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-102",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 102
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-101",
+      "expect": {
+        "decision": "rejected"
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-102",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-103",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 103
+        }
+      }
+    }
+  ],
+  "negative-duration": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "playing",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": "Example Film",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": 5400,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-101-negative-duration",
+      "expect": {
+        "decision": "partial",
+        "dropped": [
+          "duration_seconds"
+        ],
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 101,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": null
+        }
+      }
+    }
+  ],
+  "rejection-keeps-state": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "playing",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": "Example Film",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": 5400,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-200-without-session",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-201-version-2",
+      "expect": {
+        "decision": "rejected",
+        "code": "UNSUPPORTED_VERSION"
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/duplicate-key.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "INVALID_MESSAGE"
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-101",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 101,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": null
+        }
+      }
+    }
+  ],
+  "clock-error": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "playing",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": "Example Film",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": 5400,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-101-old-clock",
+      "expect": {
+        "decision": "partial",
+        "dropped": [
+          "position_seconds"
+        ],
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 101,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": null
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-102-future-clock",
+      "expect": {
+        "decision": "partial",
+        "dropped": [
+          "position_seconds"
+        ],
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 102
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-103",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 103,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    }
+  ],
+  "new-session": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "playing",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": "Example Film",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": 5400,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-101-session-2",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 101,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-2",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": null
+        }
+      }
+    }
+  ],
+  "playback-ends": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "playing",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": "Example Film",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": 61.5,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": 5400,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": 1893456000000
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#sequence-101-idle",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 101,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "idle",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/title": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/position_seconds": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/duration_seconds": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/sampled_at_ms": null
+        }
+      }
+    }
+  ],
+  "app-restart": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-102",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 102,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "restart_companion",
+      "source": "companion-c",
+      "expect": {
+        "decision": "done"
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-0",
+      "expect": {
+        "decision": "rejected"
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-103",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 103
+        }
+      }
+    }
+  ],
+  "reinstalled": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-new",
+      "input": "companion-report/messages.json#paused-101",
+      "expect": {
+        "decision": "rejected",
+        "code": "PERMISSION_DENIED"
+      }
+    },
+    {
+      "event": "pair",
+      "source": "companion-new",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
+          "/sources/companion-c/device": null,
+          "/sources/companion-c/generation": null,
+          "/sources/companion-new/device": "00000000-0000-4000-8000-000000000003",
+          "/sources/companion-new/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-101",
+      "expect": {
+        "decision": "rejected",
+        "code": "PERMISSION_DENIED"
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-new",
+      "input": "companion-report/messages.json#paused-0",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 0,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    }
+  ],
+  "unpaired": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "unpair",
+      "source": "companion-c",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
+          "/sources/companion-c/device": null,
+          "/sources/companion-c/generation": null,
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "not_configured"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-101",
+      "expect": {
+        "decision": "rejected",
+        "code": "PERMISSION_DENIED"
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#companion-unpaired",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 1
+        }
+      }
+    }
+  ],
+  "reassigned": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "reassign",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "not_configured"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-101",
+      "expect": {
+        "decision": "rejected",
+        "code": "STALE_BINDING"
+      }
+    },
+    {
+      "event": "pair",
+      "source": "companion-c",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/sources/companion-c/generation": 3,
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 3,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "connected"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-0",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 0,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    }
+  ],
+  "two-companions": [
+    {
+      "event": "pair",
+      "source": "companion-b",
+      "device": "00000000-0000-4000-8000-000000000002",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/sources/companion-b/device": "00000000-0000-4000-8000-000000000002",
+          "/sources/companion-b/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000002/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000002/links/companion": "connected"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-b",
+      "input": "companion-report/messages.json#paused-0",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000002/sequence": 0,
+          "/devices/00000000-0000-4000-8000-000000000002/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000002/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-101",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 101
+        }
+      }
+    },
+    {
+      "event": "unpair",
+      "source": "companion-b",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/sources/companion-b/device": null,
+          "/sources/companion-b/generation": null,
+          "/devices/00000000-0000-4000-8000-000000000002/sequence": null,
+          "/devices/00000000-0000-4000-8000-000000000002/playback/state": null,
+          "/devices/00000000-0000-4000-8000-000000000002/playback/session_id": null,
+          "/devices/00000000-0000-4000-8000-000000000002/generation": 3,
+          "/devices/00000000-0000-4000-8000-000000000002/links/companion": "not_configured"
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-102",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 102
+        }
+      }
+    }
+  ],
+  "companion-moved": [
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-100",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": 100,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#device-c",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "waiting"
+        }
+      }
+    },
+    {
+      "event": "pair",
+      "source": "companion-c",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a3",
+            "outcome": "rejected",
+            "retryable": true,
+            "code": "STALE_BINDING"
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "rejected",
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/sequence": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/state": null,
+          "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
+          "/devices/00000000-0000-4000-8000-000000000003/links/companion": "not_configured",
+          "/devices/00000000-0000-4000-8000-000000000001/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000001/links/companion": "connected",
+          "/sources/companion-c/device": "00000000-0000-4000-8000-000000000001",
+          "/sources/companion-c/generation": 2
+        }
+      }
+    },
+    {
+      "event": "capture",
+      "device": "00000000-0000-4000-8000-000000000003",
+      "expect": {
+        "decision": "done",
+        "view": "device-view/messages.json#companion-unpaired",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000003/revision": 1
+        }
+      }
+    },
+    {
+      "event": "report",
+      "source": "companion-c",
+      "input": "companion-report/messages.json#paused-0",
+      "expect": {
+        "decision": "accepted",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/sequence": 0,
+          "/devices/00000000-0000-4000-8000-000000000001/playback/state": "paused",
+          "/devices/00000000-0000-4000-8000-000000000001/playback/session_id": "session-1"
+        }
+      }
+    },
+    {
+      "event": "reassign",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/generation": 3,
+          "/devices/00000000-0000-4000-8000-000000000001/sequence": null,
+          "/devices/00000000-0000-4000-8000-000000000001/playback/state": null,
+          "/devices/00000000-0000-4000-8000-000000000001/playback/session_id": null,
+          "/devices/00000000-0000-4000-8000-000000000001/links/companion": "not_configured"
+        }
+      }
+    },
+    {
+      "event": "pair",
+      "source": "companion-c",
+      "device": "00000000-0000-4000-8000-000000000002",
+      "expect": {
+        "decision": "done",
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000002/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000002/links/companion": "connected",
+          "/sources/companion-c/device": "00000000-0000-4000-8000-000000000002"
+        }
+      }
+    }
+  ]
+}

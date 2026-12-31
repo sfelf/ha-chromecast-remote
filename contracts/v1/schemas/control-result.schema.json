@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ha-chromecast-remote:contracts:control-result:1",
+  "title": "Control Result",
+  "description": "HA to dashboard. What happened to one request.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "request_id",
+    "outcome",
+    "retryable"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "request_id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "outcome": {
+      "enum": [
+        "rejected",
+        "sent",
+        "confirmed",
+        "failed",
+        "unknown"
+      ]
+    },
+    "code": {
+      "enum": [
+        "NOT_CONFIGURED",
+        "DEVICE_OFFLINE",
+        "UNSUPPORTED",
+        "UNSUPPORTED_VERSION",
+        "STALE_BINDING",
+        "PERMISSION_DENIED",
+        "DELIVERY_UNKNOWN",
+        "MEDIA_CHANGED",
+        "INVALID_MESSAGE",
+        "BINDING_CONFLICT",
+        "REQUEST_CONFLICT",
+        "EXECUTION_FAILED"
+      ]
+    },
+    "retryable": {
+      "description": "The user may try again with a new request ID. Nothing resends automatically.",
+      "type": "boolean"
+    },
+    "extensions": {
+      "$ref": "#/$defs/extensions"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "outcome": {
+          "enum": [
+            "sent",
+            "confirmed"
+          ]
+        },
+        "code": false,
+        "retryable": {
+          "const": false
+        }
+      },
+      "required": []
+    },
+    {
+      "properties": {
+        "outcome": {
+          "enum": [
+            "unknown"
+          ]
+        },
+        "code": {
+          "enum": [
+            "DELIVERY_UNKNOWN"
+          ]
+        },
+        "retryable": {
+          "const": false
+        }
+      },
+      "required": [
+        "code"
+      ]
+    },
+    {
+      "properties": {
+        "outcome": {
+          "enum": [
+            "rejected"
+          ]
+        },
+        "code": {
+          "enum": [
+            "DEVICE_OFFLINE",
+            "STALE_BINDING",
+            "MEDIA_CHANGED"
+          ]
+        }
+      },
+      "required": [
+        "code"
+      ]
+    },
+    {
+      "properties": {
+        "outcome": {
+          "enum": [
+            "rejected"
+          ]
+        },
+        "code": {
+          "enum": [
+            "NOT_CONFIGURED",
+            "UNSUPPORTED",
+            "UNSUPPORTED_VERSION",
+            "PERMISSION_DENIED",
+            "INVALID_MESSAGE",
+            "BINDING_CONFLICT",
+            "REQUEST_CONFLICT"
+          ]
+        },
+        "retryable": {
+          "const": false
+        }
+      },
+      "required": [
+        "code"
+      ]
+    },
+    {
+      "properties": {
+        "outcome": {
+          "enum": [
+            "failed"
+          ]
+        },
+        "code": {
+          "enum": [
+            "DEVICE_OFFLINE",
+            "MEDIA_CHANGED",
+            "EXECUTION_FAILED"
+          ]
+        }
+      },
+      "required": [
+        "code"
+      ]
+    }
+  ],
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "extensions": {
+      "description": "The only place for unknown data. Receivers ignore entries they do not know.",
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "minLength": 1,
+        "maxLength": 64
+      }
+    }
+  }
+}
