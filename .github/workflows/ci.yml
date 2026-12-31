@@ -66,6 +66,6 @@ jobs:
         continue-on-error: true
         with:
           use_oidc: true
-          files: missing-report.xml
+          files: coverage.xml
           disable_search: true
           fail_ci_if_error: false
