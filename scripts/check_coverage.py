@@ -5,6 +5,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tokenize
@@ -158,12 +159,47 @@ def coverage_options() -> list[str]:
     return ["--cov"]
 
 
+def write_coverage(
+    kind: str, output: Path, config: str, files: set[str], env: dict[str, str]
+) -> bool:
+    """Write one report from this run's data, or fail if coverage has a warning."""
+    # Explicit report inputs count unused modules without walking ignored trees.
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "coverage",
+            kind,
+            "--quiet",
+            # The policy decides, so a configured limit must not hide it.
+            "--fail-under=0",
+            f"--rcfile={config}",
+            "-o",
+            str(output),
+            "--",
+            *sorted(files),
+        ],
+        env=env,
+        capture_output=True,
+        check=True,
+    )
+    if result.stderr:
+        print("CONFIG_INVALID")
+    return not result.stderr
+
+
 def verify() -> bool:
+    # CI publishes this file, so an earlier run must not leave one behind.
+    export = os.environ.get("COVERAGE_XML")
+    if export:
+        Path(export).unlink(missing_ok=True)
     files, critical = sources(Path.cwd())
     options = ["-q"]
     with TemporaryDirectory() as directory:
         # Keep both raw data and the report unique to this run.
         env = dict(os.environ, COVERAGE_FILE=str(Path(directory) / ".coverage"))
+        # Tests run these checks on synthetic projects, which must not be exported.
+        env.pop("COVERAGE_XML", None)
         if files:
             options.extend([*coverage_options(), "--cov-branch", "--cov-report="])
             options.extend(["-p", "scripts.check_coverage"])
@@ -174,31 +210,21 @@ def verify() -> bool:
             return True
         report = Path(directory) / "coverage.json"
         selected = (Path(directory) / "selected").read_text()
-        # Explicit report inputs count unused modules without walking ignored trees.
-        result = subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "coverage",
-                "json",
-                "--quiet",
-                # The policy below decides, so a configured limit must not hide it.
-                "--fail-under=0",
-                f"--rcfile={selected}",
-                "-o",
-                str(report),
-                "--",
-                *sorted(files),
-            ],
-            env=env,
-            capture_output=True,
-            check=True,
-        )
-        if result.stderr:
-            print("CONFIG_INVALID")
+        if not write_coverage("json", report, selected, files, env):
             return False
         partial = partial_branches(selected) if critical else []
-        return evaluate(report, files, critical, partial)
+        if not evaluate(report, files, critical, partial):
+            return False
+        measured = any(
+            data["summary"]["num_statements"]
+            for data in json.loads(report.read_bytes())["files"].values()
+        )
+        if export and measured:
+            xml = Path(directory) / "coverage.xml"
+            if not write_coverage("xml", xml, selected, files, env):
+                return False
+            shutil.copyfile(xml, export)
+        return True
 
 
 def main() -> int:
