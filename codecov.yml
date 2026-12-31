@@ -1,0 +1,11 @@
+# make check enforces the coverage policy. Codecov only reports.
+# Validate changes: curl --data-binary @codecov.yml https://codecov.io/validate
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+comment: false

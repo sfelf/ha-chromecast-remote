@@ -35,6 +35,16 @@ Every Make target requires the pinned uv and runs the privacy scan before projec
 
 At least 90% of all statement and branch opportunities combined must execute. Comparisons use exact counts. Every designated critical module must cover 100% of its branch destinations and statements, so untested code without branches also fails. A critical module also fails if it excludes code from coverage, for example with `# pragma: no cover`, `# pragma: no branch` or a matching custom exclusion or partial-branch pattern. Only `if TYPE_CHECKING:` blocks are allowed, so move `...` stubs to another module or give them a docstring body. Add its exact repository-relative Python path to `tool.foundation.critical` in `pyproject.toml` in the PR introducing isolation, authorization, validation, identity, targeting, privacy or retry decisions in production. Review moves and removals explicitly. The initial list is empty. Missing modules or incomplete reports fail the check. Restore the inventory or measurement and rerun from clean inputs.
 
+### Published coverage
+
+Set `COVERAGE_XML` to a file path outside the checkout to keep a Cobertura XML copy of the report that the policy evaluated. The file appears only when the coverage check passes with measured application code. An older file at that path is removed first, and a failed export fails the check. Without the variable, no report is kept. Local commands never upload anything.
+
+CI sets the variable and hands the report to a separate `codecov` job, which publishes it to [Codecov](https://codecov.io/gh/sfelf/ha-chromecast-remote). While coverage is unmeasured or `verify` fails, that job is skipped, so the README badge shows `unknown` until application code reaches `main`. Test and tooling coverage is never sent as a substitute.
+
+Codecov is informational. `codecov.yml` keeps its statuses from blocking a pull request, and the job is not a required check. `make check` is the only coverage gate. The two percentages can differ because `make check` counts statements and branch destinations together, while Codecov calculates its own figure.
+
+The repository owner enables the repository in Codecov. The job signs in with a short-lived GitHub identity (OIDC), so there is no upload token to store. Pull requests from forks cannot get that identity, and the action tries an upload without a token instead. An upload that fails does not affect `verify`.
+
 ## Contract cases
 
 `make test` also checks the [shared contracts](../contracts/v1/README.md). To run only those tests after `make verify-environment` passes:
@@ -113,7 +123,7 @@ Measurement and reporting use the file selected by pytest-cov’s `--cov-config`
 
 Make runs the suite once and buffers pytest output until the process exits. A test setup or hook error reports the closest location in `tests/` and the exception followed by `TESTS_INCOMPLETE`, even when code it called raised the error. This includes `sys.exit`, `pytest.exit`, `pytest.fail` and `pytest.skip`. Only printable messages present as literals in that test code are included. If pytest itself rejects the shared test code, the location is `tests/` with only the exception type. Check `tests/conftest.py` for a missing plugin, an unknown hook name or an invalid fixture. A run that ends early with a successful or unknown status shows the output so far and also fails with `TESTS_INCOMPLETE`. A crash reports its signal and the same status. The runner never retries a failed test to diagnose it. It suppresses raw tool errors and rejects diagnostics on pytest’s standard error stream even on exit zero. Ordinary assertions remain visible when that stream is clean.
 
-GitHub Actions runs the same setup and check commands on pull requests and pushes to `main`. It also checks for tracked changes. The workflow has read-only contents access, persists no checkout credentials and needs no repository secrets.
+GitHub Actions runs the same setup and check commands on pull requests and pushes to `main`. It also checks for tracked changes. The workflow has read-only contents access, persists no checkout credentials and needs no repository secrets. Only the `codecov` job can request an identity token, so never run repository code in it.
 
 ## Dependency maintenance
 

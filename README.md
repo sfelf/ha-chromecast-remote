@@ -1,5 +1,10 @@
 # HA Chromecast Remote
 
+[![CI](https://img.shields.io/github/actions/workflow/status/sfelf/ha-chromecast-remote/ci.yml?branch=main&label=CI)](https://github.com/sfelf/ha-chromecast-remote/actions/workflows/ci.yml?query=branch%3Amain)
+[![Codecov](https://codecov.io/gh/sfelf/ha-chromecast-remote/branch/main/graph/badge.svg)](https://codecov.io/gh/sfelf/ha-chromecast-remote)
+[![Release](https://img.shields.io/github/v/release/sfelf/ha-chromecast-remote?label=release)](https://github.com/sfelf/ha-chromecast-remote/releases)
+[![License](https://img.shields.io/github/license/sfelf/ha-chromecast-remote?label=license)](LICENSE)
+
 A Home Assistant dashboard remote for Chromecast with Google TV. The goal is to control several TVs from one card without writing a separate set of automations for each room.
 
 **Status — planning and offline prototyping.** This repository starts with the design and acceptance criteria. There is no installable release yet.

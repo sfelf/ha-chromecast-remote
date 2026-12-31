@@ -9,6 +9,7 @@ import tomllib
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 import pytest
 import tomli_w
@@ -162,6 +163,7 @@ def make(root: Path, target: str, **extra: str) -> tuple[int, bytes]:
         "UV_PROJECT_ENVIRONMENT",
         "MAKEFLAGS",
         "COVERAGE_FILE",
+        "COVERAGE_XML",
         "PYTEST_ADDOPTS",
         "FORCE_COLOR",
         "PY_COLORS",
@@ -775,3 +777,60 @@ def test_coverage_uses_git_inventory(measured: Path) -> None:
     status, output = make(checkout, "coverage", **REUSE)
     assert status != 0
     assert b"Application coverage: 1/3" in output
+
+
+def test_coverage_export(
+    measured: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    report = tmp_path_factory.mktemp("export") / "coverage.xml"
+    # Enough covered statements to keep one module that no test imports above 90%.
+    (measured / "app.py").write_text("value = 1\n" * 20)
+    (measured / "unused.py").write_text("untested = 1\n")
+    with (measured / "tests/test_app.py").open("a") as tests:
+        # A nested run must not replace the report with its synthetic results.
+        tests.write(
+            "\n\ndef test_export_is_private() -> None:\n"
+            "    import os\n\n"
+            '    assert "COVERAGE_XML" not in os.environ\n'
+        )
+    status, output = make(measured, "check", **REUSE, COVERAGE_XML=str(report))
+    assert status == 0, output
+    assert b"Application coverage: 20/21" in output
+    root = ElementTree.parse(report).getroot()
+    assert {item.get("filename") for item in root.iter("class")} == {
+        "app.py",
+        "unused.py",
+    }
+    assert (root.get("lines-covered"), root.get("lines-valid")) == ("20", "21")
+    assert "branches-valid" in root.attrib
+
+
+@pytest.mark.parametrize("case", ["unmeasured", "empty", "threshold", "failed-test"])
+def test_coverage_export_needs_measured_pass(
+    checkout: Path, tmp_path_factory: pytest.TempPathFactory, case: str
+) -> None:
+    report = tmp_path_factory.mktemp("export") / "coverage.xml"
+    report.write_text("stale")
+    if case != "unmeasured":
+        (checkout / "app.py").write_text("" if case == "empty" else "value = 1\n")
+    if case == "failed-test":
+        (checkout / "tests/test_app.py").write_text(
+            "import app\n\n\ndef test_value() -> None:\n    assert app.value == 2\n"
+        )
+    status, _ = make(checkout, "coverage", **REUSE, COVERAGE_XML=str(report))
+    assert (status == 0) is (case in ("unmeasured", "empty"))
+    assert not report.exists()
+
+
+def test_failed_coverage_export(measured: Path) -> None:
+    missing = measured / "missing" / "coverage.xml"
+    status, output = make(measured, "coverage", **REUSE, COVERAGE_XML=str(missing))
+    assert status != 0
+    assert b"COVERAGE_INCOMPLETE" in output
+    assert str(missing).encode() not in output
+
+
+def test_coverage_leaves_no_report(measured: Path) -> None:
+    status, _ = make(measured, "coverage", **REUSE)
+    assert status == 0
+    assert not list(measured.rglob("coverage.*ml"))
