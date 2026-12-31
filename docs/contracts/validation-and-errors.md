@@ -33,7 +33,7 @@ Report the first failure: parsing, then a reused request ID, then version, then 
 
 - HA gives each registered physical Chromecast a UUID. Renames, address changes, room moves and reconnections keep it. Replacement hardware gets a new one.
 - Android TV Remote anchors the association. ADB, Cast, companion and audio links are independent of each other.
-- The generation advances whenever the association changes. An older generation gives `STALE_BINDING`.
+- The generation advances whenever the association changes: when it is reassigned or restored, and when a companion is paired, unpaired or replaced. Pairing the same installation again also counts. A link that only connects or disconnects does not change it. An older generation gives `STALE_BINDING`.
 - HA finds a report's source from the authenticated installation. An unpaired source gives `PERMISSION_DENIED` and a pairing for an older generation gives `STALE_BINDING`. A report has no field for a device, and one that includes it is rejected.
 - Each companion installation has its own identity and credentials. Reinstalling needs new pairing, which ends the old association.
 - After a move, check audio mappings that depend on the room. After a reset or a restored backup, verify associations again and advance their generations before accepting work.
@@ -117,6 +117,7 @@ An unregistered device gives the same code as a forbidden one, so a caller canno
 ## Requests and duplicates
 
 - A request ID is unique within one authenticated connection. HA remembers it, including for a rejected request, until more than 10 minutes have passed since its last result.
+- A duplicate is identical when every JSON value and type matches. Key order and whitespace do not matter, but `1`, `1.0` and `true` are different.
 - An identical duplicate gets the latest result. If the first copy is still waiting, the duplicate waits for the same result. HA dispatches once.
 - The same ID with different content is rejected with `REQUEST_CONFLICT`. The first request is not affected. This result repeats the shared ID, so the dashboard shows a warning and never treats it as the outcome of the first request.
 - Closing the connection cancels work that was not dispatched and ends the scope of its IDs.

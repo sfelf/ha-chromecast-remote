@@ -2191,6 +2191,25 @@
       ],
       "input": "scenarios/dashboard.json#empty",
       "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/malformed-reuse",
+      "kind": "scenario",
+      "consumers": [
+        "ha"
+      ],
+      "input": "scenarios/requests.json#malformed-reuse",
+      "initial": "scenarios/initial-state.json"
+    },
+    {
+      "id": "scenario/requests/paired-while-waiting",
+      "kind": "scenario",
+      "consumers": [
+        "ha",
+        "dashboard"
+      ],
+      "input": "scenarios/requests.json#paired-while-waiting",
+      "initial": "scenarios/initial-state.json"
     }
   ]
 }

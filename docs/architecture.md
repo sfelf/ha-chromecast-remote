@@ -19,7 +19,7 @@ Keep one runtime per TV. Store optional feature choices separately from the nati
 
 Home Assistant gives each registered physical Chromecast a UUID. The UUID stays the same after a rename, a new address, a room move or a reconnection. Replacement hardware gets a new one, so nothing meant for the old device can reach it. Names can repeat and never identify a device.
 
-Android TV Remote anchors the association. The ADB, Cast, companion and audio links are separate, and each can be missing without affecting the others. The binding generation advances whenever the association changes, which makes older work invalid.
+Android TV Remote anchors the association. The ADB, Cast, companion and audio links are separate, and each can be missing without affecting the others. The binding generation advances whenever the association changes, including when a companion is paired, unpaired or replaced. This makes older work invalid. Losing a connection does not advance it.
 
 ## Four interfaces
 

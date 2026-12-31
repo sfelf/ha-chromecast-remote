@@ -358,7 +358,8 @@
           "/sources/companion-c/device": null,
           "/sources/companion-c/generation": null,
           "/sources/companion-new/device": "00000000-0000-4000-8000-000000000003",
-          "/sources/companion-new/generation": 1
+          "/sources/companion-new/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2
         }
       }
     },
@@ -409,7 +410,8 @@
           "/devices/00000000-0000-4000-8000-000000000003/playback/state": null,
           "/devices/00000000-0000-4000-8000-000000000003/playback/session_id": null,
           "/sources/companion-c/device": null,
-          "/sources/companion-c/generation": null
+          "/sources/companion-c/generation": null,
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 2
         }
       }
     },
@@ -466,7 +468,8 @@
       "expect": {
         "decision": "done",
         "changes": {
-          "/sources/companion-c/generation": 2
+          "/sources/companion-c/generation": 3,
+          "/devices/00000000-0000-4000-8000-000000000003/generation": 3
         }
       }
     },
@@ -505,7 +508,8 @@
         "decision": "done",
         "changes": {
           "/sources/companion-b/device": "00000000-0000-4000-8000-000000000002",
-          "/sources/companion-b/generation": 1
+          "/sources/companion-b/generation": 2,
+          "/devices/00000000-0000-4000-8000-000000000002/generation": 2
         }
       }
     },
@@ -556,7 +560,8 @@
           "/sources/companion-b/generation": null,
           "/devices/00000000-0000-4000-8000-000000000002/sequence": null,
           "/devices/00000000-0000-4000-8000-000000000002/playback/state": null,
-          "/devices/00000000-0000-4000-8000-000000000002/playback/session_id": null
+          "/devices/00000000-0000-4000-8000-000000000002/playback/session_id": null,
+          "/devices/00000000-0000-4000-8000-000000000002/generation": 3
         }
       }
     },

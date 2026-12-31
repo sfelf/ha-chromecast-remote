@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from functools import cache
 from typing import Any
 
-from tests.contracts.model import World, receive
+from tests.contracts.model import World, receive, same
 from tests.contracts.support import ROOT, valid
 
 FIXTURES = ROOT / "fixtures"
@@ -65,7 +65,7 @@ def differences(case: Case, clock_ms: int) -> list[str]:
             found += [
                 f"step {number}: {name}"
                 for name in sorted(actual.keys() | expected.keys())
-                if actual.get(name) != expected.get(name)
+                if not same(actual.get(name), expected.get(name))
             ]
     except Exception:  # noqa: BLE001 - its text could contain a fixture value
         found.append("could not run")

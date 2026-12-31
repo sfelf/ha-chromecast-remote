@@ -1261,5 +1261,200 @@
         }
       }
     }
+  ],
+  "malformed-reuse": [
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#select-tap",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "waiting"
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#generation-true",
+      "expect": {
+        "decision": "rejected",
+        "code": "REQUEST_CONFLICT",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "rejected",
+            "retryable": false,
+            "code": "REQUEST_CONFLICT"
+          }
+        ]
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/fractional-generation.raw",
+      "expect": {
+        "decision": "rejected",
+        "code": "REQUEST_CONFLICT",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "rejected",
+            "retryable": false,
+            "code": "REQUEST_CONFLICT"
+          }
+        ]
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/reordered.raw",
+      "expect": {
+        "decision": "duplicate"
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "outcome": "sent",
+      "expect": {
+        "decision": "sent",
+        "dispatches": [
+          {
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "action": "select",
+            "press": "tap"
+          }
+        ],
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "sent",
+            "retryable": false
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "sent"
+        }
+      }
+    }
+  ],
+  "paired-while-waiting": [
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#select-tap",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "waiting"
+        }
+      }
+    },
+    {
+      "event": "pair",
+      "source": "companion-a",
+      "device": "00000000-0000-4000-8000-000000000001",
+      "expect": {
+        "decision": "done",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a1",
+            "outcome": "rejected",
+            "retryable": true,
+            "code": "STALE_BINDING"
+          }
+        ],
+        "changes": {
+          "/devices/00000000-0000-4000-8000-000000000001/generation": 2,
+          "/sources/companion-a/device": "00000000-0000-4000-8000-000000000001",
+          "/sources/companion-a/generation": 2,
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a1": "rejected"
+        }
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a1",
+      "outcome": "sent",
+      "expect": {
+        "decision": "ignored"
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#second-tap",
+      "expect": {
+        "decision": "rejected",
+        "code": "STALE_BINDING",
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a2",
+            "outcome": "rejected",
+            "retryable": true,
+            "code": "STALE_BINDING"
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a2": "rejected"
+        }
+      }
+    },
+    {
+      "event": "intent",
+      "connection": "conn-1",
+      "caller": "caller-1",
+      "input": "control-intent/messages.json#generation-2",
+      "expect": {
+        "decision": "waiting",
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "waiting"
+        }
+      }
+    },
+    {
+      "event": "dispatch",
+      "connection": "conn-1",
+      "request": "00000000-0000-4000-8000-0000000000a3",
+      "outcome": "sent",
+      "expect": {
+        "decision": "sent",
+        "dispatches": [
+          {
+            "device_id": "00000000-0000-4000-8000-000000000001",
+            "action": "select",
+            "press": "tap"
+          }
+        ],
+        "results": [
+          {
+            "version": 1,
+            "request_id": "00000000-0000-4000-8000-0000000000a3",
+            "outcome": "sent",
+            "retryable": false
+          }
+        ],
+        "changes": {
+          "/requests/conn-1:00000000-0000-4000-8000-0000000000a3": "sent"
+        }
+      }
+    }
   ]
 }

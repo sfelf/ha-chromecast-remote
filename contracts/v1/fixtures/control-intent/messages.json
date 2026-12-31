@@ -320,5 +320,15 @@
     "arguments": {
       "press": "tap"
     }
+  },
+  "generation-true": {
+    "version": 1,
+    "device_id": "00000000-0000-4000-8000-000000000001",
+    "generation": true,
+    "request_id": "00000000-0000-4000-8000-0000000000a1",
+    "action": "select",
+    "arguments": {
+      "press": "tap"
+    }
   }
 }

@@ -70,6 +70,11 @@ def finite(text: str) -> float:
     return number
 
 
+def same(one: object, other: object) -> bool:
+    """Compare JSON values and types. Python alone counts True and 1.0 as 1."""
+    return json.dumps(one, sort_keys=True) == json.dumps(other, sort_keys=True)
+
+
 def redact(value: object) -> str:
     """Keep only counts and names from a fixed list. Never decode or repair."""
     if type(value) is int and 0 <= value < 1_000_000:
@@ -263,6 +268,7 @@ class World:
         self.state["callers"][step["caller"]] = sorted(allowed)
 
     def on_reassign(self, step: Message) -> None:
+        """Advance the generation, which ends all work for the old association."""
         device = self.state["devices"][step["device"]]
         device.update(generation=device["generation"] + 1, sequence=None, playback=None)
         self.cancel_invalid(step["device"])
@@ -283,20 +289,19 @@ class World:
         self.cancel_invalid(step["device"])
 
     def on_pair(self, step: Message) -> None:
-        device = self.state["devices"][step["device"]]
-        device.update(sequence=None, playback=None)
         # A device has one companion, so a new pairing ends the earlier one.
         for source, pairing in list(self.state["sources"].items()):
             if pairing["device"] == step["device"]:
                 del self.state["sources"][source]
+        self.on_reassign(step)
         self.state["sources"][step["source"]] = {
             "device": step["device"],
-            "generation": device["generation"],
+            "generation": self.state["devices"][step["device"]]["generation"],
         }
 
     def on_unpair(self, step: Message) -> None:
         pairing = self.state["sources"].pop(step["source"])
-        self.state["devices"][pairing["device"]].update(sequence=None, playback=None)
+        self.on_reassign(pairing)
 
     def on_capture(self, step: Message) -> Message:
         """Publish the current view. The revision advances with the capture."""
@@ -398,7 +403,7 @@ class World:
 
     def repeated(self, key: str, message: Message) -> Message:
         request = key.split(":", 1)[1]
-        if message != self.intents[key]["message"]:
+        if not same(message, self.intents[key]["message"]):
             self.effects["results"].append(
                 {
                     "version": 1,
