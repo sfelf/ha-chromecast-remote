@@ -33,7 +33,7 @@ Every Make target requires the pinned uv and runs the privacy scan before projec
 
 `make coverage` runs the same required tests once. Type checking and coverage reporting start from the same Git inventory of tracked and non-ignored untracked files. An ignored build product stays out of both input lists until added to Git, even with `git add -f`. Coverage counts application modules that tests never import. Keep tests in `tests/` and development helpers in `scripts/`. Both are excluded from application coverage. Review any new exclusions or source layouts. Without application code, successful tests report **unmeasured** with no application percentage.
 
-At least 90% of all statement and branch opportunities combined must execute. Comparisons use exact counts. Every designated critical module must cover 100% of its branch destinations and statements, so untested code without branches also fails. A critical module also fails if it excludes code from coverage, for example with `# pragma: no cover`, `# pragma: no branch` or a matching custom exclusion or partial-branch pattern. Only `if TYPE_CHECKING:` blocks are allowed, so move `...` stubs to another module or give them a docstring body. Add its exact repository-relative Python path to `tool.foundation.critical` in `pyproject.toml` in the PR introducing isolation, authorization, validation, identity, targeting, privacy or retry decisions in production. Review moves and removals explicitly. The initial list is empty. Missing modules or incomplete reports fail the check. Restore the inventory or measurement and rerun from clean inputs.
+At least 90% of all statement and branch opportunities combined must execute. Comparisons use exact counts. Every designated critical module must cover 100% of its branch destinations and statements, so untested code without branches also fails. A critical module also fails if it excludes code from coverage, for example with `# pragma: no cover`, `# pragma: no branch` or a matching custom exclusion or partial-branch pattern. Only `if TYPE_CHECKING:` blocks are allowed, so move `...` stubs to another module or give them a docstring body. Add its exact repository-relative Python path to `tool.foundation.critical` in `pyproject.toml` in the PR introducing isolation, authorization, validation, identity, targeting, privacy or retry decisions in production. Review moves and removals explicitly. Missing modules or incomplete reports fail the check. Restore the inventory or measurement and rerun from clean inputs.
 
 ### Published coverage
 
@@ -54,6 +54,16 @@ The repository owner enables the repository in Codecov. The job signs in with a 
 ```
 
 They use no network, device, real clock or private data. They validate the schemas, compare the guides with them, and replay every case with a small reference model in normal and shuffled order. A failure names only the case, the step and the kind of result. Read the fixture to see the values.
+
+### Device resolver
+
+`make test` also runs the [device resolver](resolver.md) against the Companion Report cases and the scenarios in `scenario/reports/` and `scenario/identity/`. To run only those tests after `make verify-environment` passes:
+
+```sh
+.venv/bin/python -m pytest -c pyproject.toml tests/resolver
+```
+
+These tests use the published cases and schemas, never the reference model. They skip steps that need the command processor. `SKIPPED` in `tests/resolver/test_cases.py` works out those steps, and `test_scope` lists them.
 
 ### Use the cases from another component
 
