@@ -33,7 +33,8 @@ Report the first failure: parsing, then a reused request ID, then version, then 
 
 - HA gives each registered physical Chromecast a UUID. Renames, address changes, room moves and reconnections keep it. Replacement hardware gets a new one.
 - Android TV Remote anchors the association. ADB, Cast, companion and audio links are independent of each other.
-- The generation advances whenever the association changes: when it is reassigned or restored, and when a companion is paired, unpaired or replaced. Pairing the same installation again also counts. A link that only connects or disconnects does not change it. An older generation gives `STALE_BINDING`.
+- The generation advances when a link points to a different target than it last did, when the association is reassigned or restored, and when a companion is paired, unpaired or replaced. Pairing the same installation again also counts. An older generation gives `STALE_BINDING`.
+- Adding the first target for a link, removing it, adding the same target back, connecting and disconnecting do not change the generation. HA remembers the last target of a removed link, so a different one added later still counts as a change.
 - Pairing sets the companion link to `connected`. Unpairing, reassigning, restoring or replacing the device ends the pairing and sets the link to `not_configured` until a companion is paired again. A device has one companion and an installation serves one device, so pairing it with another device also ends its earlier pairing.
 - HA finds a report's source from the authenticated installation. An unpaired source gives `PERMISSION_DENIED` and a pairing for an older generation gives `STALE_BINDING`. A report has no field for a device, and one that includes it is rejected.
 - Each companion installation has its own identity and credentials. Reinstalling needs new pairing, which ends the old association.

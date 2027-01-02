@@ -37,4 +37,10 @@ explicit_package_bases = true
 testpaths = ["tests"]
 
 [tool.foundation]
-critical = []
+critical = [
+    "custom_components/multi_tv_remote/capabilities.py",
+    "custom_components/multi_tv_remote/diagnostics.py",
+    "custom_components/multi_tv_remote/parsing.py",
+    "custom_components/multi_tv_remote/reports.py",
+    "custom_components/multi_tv_remote/resolver.py",
+]
